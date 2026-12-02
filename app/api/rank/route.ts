@@ -29,7 +29,7 @@ export async function POST(req: Request) {
         send({ type: "step", step: "prefilter", message: `Scoring ${openings.length} openings locally` });
         const local = localScores(openings, profile);
         const top = [...openings].sort((a, b) => (local.get(b.openingId) || 0) - (local.get(a.openingId) || 0)).slice(0, TOP_N);
-        send({ type: "step", step: "rank", message: `Claude is reviewing the best ${top.length}` });
+        send({ type: "step", step: "rank", message: `Gemini is reviewing the best ${top.length}` });
         const ai = await aiRank(profile, top);
         send({ type: "result", profile, ranked: merge(openings, local, ai) });
       } catch (err) {

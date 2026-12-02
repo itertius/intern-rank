@@ -1,7 +1,8 @@
 import { generateText, Output } from "ai";
+import { google } from "@ai-sdk/google";
 import { AiRankingSchema, ResumeProfileSchema, type Opening, type RankedOpening, type ResumeProfile } from "./types";
 
-const MODEL = process.env.RANK_MODEL || "anthropic/claude-sonnet-5-5";
+const MODEL = google(process.env.GEMINI_MODEL || "gemini-2.5-flash");
 
 export async function extractProfile(pdf: Uint8Array): Promise<ResumeProfile> {
   const { output } = await generateText({
