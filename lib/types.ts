@@ -65,7 +65,7 @@ export type RankingData = {
   local: [number, number][];
 };
 
-export type Usage = { rank: { used: number; limit: number }; notes: { used: number; limit: number }; interests: { used: number; limit: number } };
+export type Usage = { unlimited?: boolean; rank: { used: number; limit: number }; notes: { used: number; limit: number }; interests: { used: number; limit: number } };
 
 /** What the student wants to do. weight = how much it counts against resume fit (0 = resume only). */
 export type Interests = { tags: string[]; note: string; weight: number };

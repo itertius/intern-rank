@@ -255,7 +255,7 @@ export function App() {
               )}
               <p className="mt-3 text-sm text-mute">
                 Max 4 MB. The PDF is sent to Google&apos;s Gemini AI to be scored, then discarded. We keep only a short summary of your skills so your ranking and picks are here next time.
-                {usage && (capped
+                {usage && !usage.unlimited && (capped
                   ? <> You&apos;ve used all {usage.rank.limit} rankings for today. Your last ranking stays saved; come back tomorrow.</>
                   : <> {usage.rank.limit - usage.rank.used} of {usage.rank.limit} rankings left today.</>)}
               </p>
@@ -279,7 +279,7 @@ export function App() {
         )}
 
         <Interests tags={tagsByFreq} draftTags={draftTags} note={draftNote} weight={saved.weight} hasScores={hasInterests} dirty={dirty}
-          busy={iBusy} error={iError} left={usage ? Math.max(0, usage.interests.limit - usage.interests.used) : null}
+          busy={iBusy} error={iError} left={usage && !usage.unlimited ? Math.max(0, usage.interests.limit - usage.interests.used) : null}
           onTags={setDraftTags} onNote={setDraftNote} onWeight={setWeight} onApply={applyInterests} />
 
         <section id="openings" className="mt-12 scroll-mt-24">
@@ -331,7 +331,7 @@ export function App() {
       <OpeningDrawer o={selected} interest={selected ? iScores[selected.openingId] : undefined} pickIndex={selected ? pickIndex(selected.openingId) : -1} full={full} onClose={() => setSelected(null)}
         onAdd={() => selected && add(selected)} onRemove={() => selected && remove(selected)} onSwap={() => selected && startSwap(selected)}
         notes={{ hasProfile: !!profile, note: selected ? notes[selected.openingId] ?? null : null, busy: noteBusy, error: noteError && noteError.id === selected?.openingId ? noteError.msg : null,
-          left: usage ? Math.max(0, usage.notes.limit - usage.notes.used) : null, onWrite: () => selected && writeNote(selected) }} />
+          left: usage && !usage.unlimited ? Math.max(0, usage.notes.limit - usage.notes.used) : null, onWrite: () => selected && writeNote(selected) }} />
       <Compare open={compareOpen} picks={picks} tailor={notes} onClose={() => setCompareOpen(false)} />
       <TrayModal open={trayOpen} onClose={() => setTrayOpen(false)}>{tray}</TrayModal>
     </div>
