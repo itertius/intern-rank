@@ -64,6 +64,15 @@ export const userPrefs = pgTable("user_prefs", {
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
 
+/** What the student wants, plus the AI/tag scores computed for it (hash = which tags+note they belong to). */
+export const userInterests = pgTable("user_interests", {
+  userId: owner().primaryKey(),
+  data: jsonb("data").notNull(),
+  scores: jsonb("scores").notNull().default({}),
+  hash: text("hash").notNull().default(""),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
 /** Last ranking: AI results + local scores, re-joined with live openings at read time. */
 export const rankings = pgTable("rankings", {
   userId: owner().primaryKey(),

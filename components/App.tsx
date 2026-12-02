@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { DEFAULT_PREFS, type Item, type NoteBody, type Opening, type Prefs, type RankedOpening, type RankEvent, type RankingData, type ResumeProfile, type SessionInfo, type Usage } from "@/lib/types";
+import { DEFAULT_INTERESTS, DEFAULT_PREFS, type InterestScores, type Interests as InterestsT, type Item, type NoteBody, type Opening, type Prefs, type RankedOpening, type RankEvent, type RankingData, type ResumeProfile, type SessionInfo, type Usage } from "@/lib/types";
 import { competition, deadlineLabel, prefMatches, prefsActive } from "@/lib/format";
 import { merge } from "@/lib/merge";
 import { authClient } from "@/lib/auth-client";
@@ -11,6 +11,8 @@ import { OpeningCard } from "./OpeningCard";
 import { OpeningDrawer } from "./OpeningDrawer";
 import { TrayPanel } from "./TrayPanel";
 import { PrefsPanel } from "./Prefs";
+import { Interests } from "./Interests";
+import { blended } from "@/lib/interests";
 
 type Sort = "score" | "reviews" | "pay" | "competition";
 
@@ -34,6 +36,13 @@ export function App() {
   const [staleSince, setStaleSince] = useState<string | null>(null);
   const [prefs, setPrefs] = useState<Prefs>(DEFAULT_PREFS);
   const [notes, setNotes] = useState<Record<number, NoteBody>>({});
+  const [saved, setSaved] = useState<InterestsT>(DEFAULT_INTERESTS);
+  const [iScores, setIScores] = useState<InterestScores>({});
+  const [draftTags, setDraftTags] = useState<string[]>([]);
+  const [draftNote, setDraftNote] = useState("");
+  const [iBusy, setIBusy] = useState(false);
+  const [iError, setIError] = useState<string | null>(null);
+  const weightTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const [noteBusy, setNoteBusy] = useState(false);
   const [noteError, setNoteError] = useState<{ id: number; msg: string } | null>(null);
   const prefTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -59,7 +68,7 @@ export function App() {
     const mine = fetch("/api/me").then((r) => (r.ok ? r.json() : null)).catch(() => null);
     Promise.all([fetch("/api/openings"), mine]).then(async ([r, m]) => {
       const j = await r.json();
-      if (m) { setMe(m.user); setUsage(m.usage); setProfile(m.profile); setSavedRanking(m.ranking); setPrefs(m.prefs); setNotes(m.notes ?? {}); hydratePicks(m.picks); }
+      if (m) { setMe(m.user); setUsage(m.usage); setProfile(m.profile); setSavedRanking(m.ranking); setPrefs(m.prefs); setNotes(m.notes ?? {}); setSaved(m.interests); setIScores(m.interestScores ?? {}); setDraftTags(m.interests.tags); setDraftNote(m.interests.note); hydratePicks(m.picks); }
       if (!r.ok) setError(friendlyError(j.error ?? "Failed to load openings", j.code));
       else {
         setOpenings(j.openings); setSession(j.session); setStaleSince(j.staleSince ?? null);
@@ -107,6 +116,34 @@ export function App() {
       fetch("/api/prefs", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(next), keepalive: true }).catch(() => {});
     }, 500);
   };
+  const hasInterests = Object.keys(iScores).length > 0;
+  const postInterests = (body: InterestsT) => fetch("/api/interests", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  const applyInterests = async () => {
+    setIBusy(true); setIError(null);
+    try {
+      const res = await postInterests({ tags: draftTags, note: draftNote, weight: saved.weight });
+      const j = await res.json();
+      if (!res.ok) setIError(j.error ?? "Couldn't score your interests. Try again.");
+      else {
+        setSaved(j.interests); setIScores(j.scores); setUsage(j.usage);
+        if (Object.keys(j.scores).length) setSort("score");
+        setAnnounce(Object.keys(j.scores).length ? "Openings are now ranked by your interests too." : "Interests cleared.");
+      }
+    } catch { setIError("Network error. Try again."); }
+    setIBusy(false);
+  };
+  const setWeight = (w: number) => {
+    setSaved((s) => ({ ...s, weight: w }));
+    clearTimeout(weightTimer.current);
+    // Saved tags/note only: changing the weight must never trigger a new AI scoring.
+    weightTimer.current = setTimeout(() => { postInterests({ tags: saved.tags, note: saved.note, weight: w }).catch(() => {}); }, 500);
+  };
+  const dirty = JSON.stringify([draftTags, draftNote.trim()]) !== JSON.stringify([saved.tags, saved.note]);
+  const tagsByFreq = useMemo(() => {
+    const n = new Map<string, number>(); openings.forEach((o) => o.tags.forEach((t) => n.set(t, (n.get(t) ?? 0) + 1)));
+    return [...n.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([t]) => t);
+  }, [openings]);
+
   const writeNote = async (o: Item) => {
     setNoteBusy(true); setNoteError(null);
     try {
@@ -142,9 +179,9 @@ export function App() {
     });
     // Preferences that aren't "strict" lift matching openings in the fit order.
     const boost = (o: Item) => { const m = prefMatches(o, prefs); return (m.pay ? 8 : 0) + (m.mode ? 8 : 0); };
-    const key = (o: Item) => sort === "pay" ? o.pay ?? 0 : sort === "reviews" ? o.rating?.stars ?? 0 : sort === "competition" ? -competition(o) : (o.score ?? 0) + boost(o);
-    return sort === "score" && !ranked && !prefsActive(prefs) ? f : [...f].sort((a, b) => key(b) - key(a));
-  }, [base, q, tag, onlyOpen, sort, ranked, prefs]);
+    const key = (o: Item) => sort === "pay" ? o.pay ?? 0 : sort === "reviews" ? o.rating?.stars ?? 0 : sort === "competition" ? -competition(o) : (hasInterests ? blended(o, iScores, saved.weight) : (o.score ?? 0)) + boost(o);
+    return sort === "score" && !ranked && !hasInterests && !prefsActive(prefs) ? f : [...f].sort((a, b) => key(b) - key(a));
+  }, [base, q, tag, onlyOpen, sort, ranked, prefs, hasInterests, iScores, saved.weight]);
 
   const isDesktop = () => typeof window !== "undefined" && window.matchMedia("(min-width: 1024px)").matches;
 
@@ -239,6 +276,10 @@ export function App() {
           </section>
         )}
 
+        <Interests tags={tagsByFreq} draftTags={draftTags} note={draftNote} weight={saved.weight} hasScores={hasInterests} dirty={dirty}
+          busy={iBusy} error={iError} left={usage ? Math.max(0, usage.interests.limit - usage.interests.used) : null}
+          onTags={setDraftTags} onNote={setDraftNote} onWeight={setWeight} onApply={applyInterests} />
+
         <section className="mt-12">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <h2 className="font-serif text-4xl">{ranked ? "All openings, ranked" : "All openings"} <span className="align-middle text-sm text-mute tnum">{list.length}</span></h2>
@@ -252,14 +293,14 @@ export function App() {
               <option value="">All tags</option>{allTags.map((t) => <option key={t}>{t}</option>)}
             </select>
             <select aria-label="Sort by" value={sort} onChange={(e) => setSort(e.target.value as Sort)} className="min-h-11 rounded-lg border border-line bg-card px-3">
-              <option value="score">{ranked ? "Best fit" : "Default order"}</option><option value="reviews">Best reviewed</option><option value="pay">Highest pay</option><option value="competition">Least competition</option>
+              <option value="score">{hasInterests ? "Best match (resume + interests)" : ranked ? "Best fit" : "Default order"}</option><option value="reviews">Best reviewed</option><option value="pay">Highest pay</option><option value="competition">Least competition</option>
             </select>
             <label className="flex min-h-11 items-center gap-2 px-2"><input type="checkbox" checked={onlyOpen} onChange={(e) => setOnlyOpen(e.target.checked)} />Open to applications only</label>
           </div>
           <div className="mt-3"><PrefsPanel prefs={prefs} onChange={updatePrefs} /></div>
           <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-3">
             {list.map((o) => (
-              <OpeningCard key={o.openingId} o={o} rank={rankOf.get(o.openingId)} pickIndex={pickIndex(o.openingId)} full={full}
+              <OpeningCard key={o.openingId} o={o} rank={hasInterests ? undefined : rankOf.get(o.openingId)} interest={iScores[o.openingId]} pickIndex={pickIndex(o.openingId)} full={full}
                 onOpen={() => setSelected(o)} onAdd={() => add(o)} onRemove={() => remove(o)} onSwap={() => startSwap(o)} />
             ))}
             {!list.length && !error && <p className="py-10 text-center text-mute">{openings.length ? "No openings match these filters." : "Loading openings…"}</p>}
@@ -278,7 +319,7 @@ export function App() {
 
       <div role="status" aria-live="polite" className="sr-only">{announce}</div>
 
-      <OpeningDrawer o={selected} pickIndex={selected ? pickIndex(selected.openingId) : -1} full={full} onClose={() => setSelected(null)}
+      <OpeningDrawer o={selected} interest={selected ? iScores[selected.openingId] : undefined} pickIndex={selected ? pickIndex(selected.openingId) : -1} full={full} onClose={() => setSelected(null)}
         onAdd={() => selected && add(selected)} onRemove={() => selected && remove(selected)} onSwap={() => selected && startSwap(selected)}
         notes={{ hasProfile: !!profile, note: selected ? notes[selected.openingId] ?? null : null, busy: noteBusy, error: noteError && noteError.id === selected?.openingId ? noteError.msg : null,
           left: usage ? Math.max(0, usage.notes.limit - usage.notes.used) : null, onWrite: () => selected && writeNote(selected) }} />

@@ -1,8 +1,8 @@
 import { createHash } from "node:crypto";
 import { and, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { notes, picks, profiles, rankings, userPrefs } from "@/lib/db/schema";
-import { DEFAULT_PREFS, type NoteBody, type Prefs, type RankingData, type ResumeProfile } from "@/lib/types";
+import { notes, picks, profiles, rankings, userInterests, userPrefs } from "@/lib/db/schema";
+import { DEFAULT_INTERESTS, DEFAULT_PREFS, type InterestScores, type Interests, type NoteBody, type Prefs, type RankingData, type ResumeProfile } from "@/lib/types";
 
 export async function getProfile(userId: string) {
   const [r] = await db.select().from(profiles).where(eq(profiles.userId, userId));
@@ -67,4 +67,20 @@ export async function saveNote(userId: string, openingId: number, profileHash: s
     .insert(notes)
     .values({ userId, openingId, profileHash, body })
     .onConflictDoUpdate({ target: [notes.userId, notes.openingId], set: { profileHash, body, createdAt: new Date() } });
+}
+
+export async function getInterests(userId: string) {
+  const [r] = await db.select().from(userInterests).where(eq(userInterests.userId, userId));
+  return {
+    interests: { ...DEFAULT_INTERESTS, ...((r?.data as Partial<Interests>) ?? {}) } as Interests,
+    scores: (r?.scores ?? {}) as InterestScores,
+    hash: r?.hash ?? "",
+  };
+}
+
+export async function saveInterests(userId: string, interests: Interests, scores: InterestScores, hash: string) {
+  await db
+    .insert(userInterests)
+    .values({ userId, data: interests, scores, hash })
+    .onConflictDoUpdate({ target: userInterests.userId, set: { data: interests, scores, hash, updatedAt: new Date() } });
 }

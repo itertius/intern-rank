@@ -1,6 +1,6 @@
 import { generateText, Output } from "ai";
 import { google } from "@ai-sdk/google";
-import { AiRankingSchema, NotesSchema, ResumeProfileSchema, type NoteBody, type Opening, type ResumeProfile } from "./types";
+import { AiRankingSchema, InterestScoresSchema, NotesSchema, ResumeProfileSchema, type Interests, type NoteBody, type Opening, type ResumeProfile } from "./types";
 
 const MODEL = google(process.env.GEMINI_MODEL || "gemini-2.5-flash");
 
@@ -58,4 +58,23 @@ export async function tailorNotes(profile: ResumeProfile, o: Opening): Promise<N
     })}`,
   });
   return output;
+}
+
+/** Scores every opening on how well it matches what the student WANTS (not what they can do). */
+export async function scoreInterests(interests: Interests, openings: Opening[]) {
+  const list = openings.map((o) => ({
+    openingId: o.openingId,
+    company: o.company.nameEn || o.company.nameTh,
+    title: o.title,
+    tags: o.tags,
+    about: clip(o.description, 220),
+  }));
+  const { output } = await generateText({
+    model: MODEL,
+    output: Output.object({ schema: InterestScoresSchema }),
+    system:
+      "You match internship openings to what a student WANTS to work on. Ignore whether they are qualified. Score 80+ only when the opening is clearly the kind of work they asked for; score 0-15 for anything they said they want to avoid. Spread scores. Return an entry for every opening given.",
+    prompt: `STUDENT WANTS:\nTags: ${interests.tags.join(", ") || "(none)"}\nIn their words: ${interests.note || "(nothing)"}\n\nOPENINGS:\n${JSON.stringify(list)}`,
+  });
+  return new Map(output.scores.map((r) => [r.openingId, r]));
 }

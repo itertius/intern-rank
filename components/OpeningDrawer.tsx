@@ -15,12 +15,13 @@ type Props = {
   onAdd: () => void;
   onRemove: () => void;
   onSwap: () => void;
+  interest?: { score: number; reason: string };
   notes: { hasProfile: boolean; note: NoteBody | null; busy: boolean; error: string | null; left: number | null; onWrite: () => void };
 };
 
 const label = "text-sm font-medium text-mute";
 
-export function OpeningDrawer({ o, pickIndex, full, onClose, onAdd, onRemove, onSwap, notes }: Props) {
+export function OpeningDrawer({ o, pickIndex, full, onClose, onAdd, onRemove, onSwap, interest, notes }: Props) {
   const odds = o ? oddsFor(o) : null;
   return (
     <Modal open={!!o} onClose={onClose} label={o?.title ?? "Opening details"} variant="drawer">
@@ -42,6 +43,13 @@ export function OpeningDrawer({ o, pickIndex, full, onClose, onAdd, onRemove, on
               <section>
                 <h3 className={label}>{o.aiReviewed ? "Fit for your resume" : "Fit for your resume (rough estimate, not reviewed by AI)"}</h3>
                 <p className="mt-1 font-serif text-5xl tnum">{o.score}<span className="ml-1 text-base text-mute">/ 100</span></p>
+              </section>
+            )}
+            {interest && (
+              <section className="mt-5">
+                <h3 className={label}>Match with your interests (AI estimate)</h3>
+                <p className="mt-1 font-serif text-4xl tnum">{interest.score}<span className="ml-1 text-base text-mute">/ 100</span></p>
+                <p className="text-sm">{interest.reason}</p>
               </section>
             )}
             {odds && (

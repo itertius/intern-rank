@@ -65,7 +65,22 @@ export type RankingData = {
   local: [number, number][];
 };
 
-export type Usage = { rank: { used: number; limit: number }; notes: { used: number; limit: number } };
+export type Usage = { rank: { used: number; limit: number }; notes: { used: number; limit: number }; interests: { used: number; limit: number } };
+
+/** What the student wants to do. weight = how much it counts against resume fit (0 = resume only). */
+export type Interests = { tags: string[]; note: string; weight: number };
+export const DEFAULT_INTERESTS: Interests = { tags: [], note: "", weight: 0.4 };
+export type InterestScores = Record<number, { score: number; reason: string }>;
+
+export const InterestScoresSchema = z.object({
+  scores: z.array(
+    z.object({
+      openingId: z.number(),
+      score: z.number().min(0).max(100).describe("How well the opening matches what the student WANTS to do, 0-100"),
+      reason: z.string().describe("At most 12 words on why"),
+    }),
+  ),
+});
 
 export type Prefs = { minPay: number | null; modes: string[]; strict: boolean };
 export const DEFAULT_PREFS: Prefs = { minPay: null, modes: [], strict: false };

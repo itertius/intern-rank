@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { usage } from "@/lib/db/schema";
 import type { Usage } from "@/lib/types";
 
-export const LIMITS = { rank: 3, notes: 10 } as const;
+export const LIMITS = { rank: 3, notes: 10, interests: 5 } as const;
 export type Kind = keyof typeof LIMITS;
 
 /** Day boundary in Bangkok time. */
@@ -35,5 +35,5 @@ export async function refund(userId: string, kind: Kind) {
 export async function getUsage(userId: string): Promise<Usage> {
   const rows = await db.select().from(usage).where(and(eq(usage.userId, userId), eq(usage.day, today())));
   const used = (k: Kind) => rows.find((r) => r.kind === k)?.count ?? 0;
-  return { rank: { used: used("rank"), limit: LIMITS.rank }, notes: { used: used("notes"), limit: LIMITS.notes } };
+  return { rank: { used: used("rank"), limit: LIMITS.rank }, notes: { used: used("notes"), limit: LIMITS.notes }, interests: { used: used("interests"), limit: LIMITS.interests } };
 }

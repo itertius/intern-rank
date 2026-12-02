@@ -8,6 +8,7 @@ import { Stars } from "./Stars";
 type Props = {
   o: Item;
   rank?: number;
+  interest?: { score: number; reason: string };
   pickIndex: number;
   full: boolean;
   onOpen: () => void;
@@ -16,7 +17,7 @@ type Props = {
   onSwap: () => void;
 };
 
-export function OpeningCard({ o, rank, pickIndex, full, onOpen, onAdd, onRemove, onSwap }: Props) {
+export function OpeningCard({ o, rank, interest, pickIndex, full, onOpen, onAdd, onRemove, onSwap }: Props) {
   const scored = typeof o.score === "number";
   const odds = oddsFor(o);
   return (
@@ -45,6 +46,9 @@ export function OpeningCard({ o, rank, pickIndex, full, onOpen, onAdd, onRemove,
             <ul className="mt-3 space-y-1 text-sm">
               {o.reasons.slice(0, 2).map((r, i) => (<li key={i} className="flex gap-2"><span className="text-moss" aria-hidden>+</span><span>{r}</span></li>))}
             </ul>
+          )}
+          {interest && (
+            <p className="mt-3 text-sm"><span className="font-medium tnum">Interest match {interest.score}</span> <span className="text-mute">{interest.reason}</span></p>
           )}
           <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-mute">
             {odds && <span className={odds.tier === "reach" ? "font-medium text-signal-ink" : "font-medium text-ink"}>{TIER_LABEL[odds.tier]} <span className="font-normal text-mute">(estimate)</span></span>}
