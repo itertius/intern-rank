@@ -1,4 +1,8 @@
-# Intern Rank
+<p align="center">
+  <img src="docs/logo.svg" alt="Intern Rank logo: five dots on an orbit, rank 1 in orange" width="96" height="96">
+</p>
+
+<h1 align="center">Intern Rank</h1>
 
 Rank CEDT internship openings against your resume and what you want to do, then settle on exactly five.
 
