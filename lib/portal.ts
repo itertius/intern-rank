@@ -1,4 +1,5 @@
 import type { Opening } from "./types";
+import { ratingFor } from "./ratings";
 
 const BASE = "https://cedtintern.cp.eng.chula.ac.th/api";
 const UA =
@@ -75,6 +76,7 @@ function normalize(o: any, sid: string): Opening {
     isAcceptingApplication: !!o.isAcceptingApplication,
     draftCount: o.inStudentDraftCount ?? 0,
     portalUrl: `https://cedtintern.cp.eng.chula.ac.th/opening/${o.openingId}/session/${sid}`,
+    rating: ratingFor(o.company?.companyId),
   };
 }
 

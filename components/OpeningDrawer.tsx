@@ -2,6 +2,7 @@
 import { useEffect } from "react";
 import type { Opening, RankedOpening } from "@/lib/types";
 import { pay } from "./OpeningCard";
+import { Stars } from "./Stars";
 
 export function OpeningDrawer({ o, onClose }: { o: (Opening & Partial<RankedOpening>) | null; onClose: () => void }) {
   useEffect(() => {
@@ -18,6 +19,14 @@ export function OpeningDrawer({ o, onClose }: { o: (Opening & Partial<RankedOpen
         <p className="text-sm text-mute">{o.company.nameEn} {o.company.nameTh && `· ${o.company.nameTh}`}</p>
         <h2 className="font-serif text-4xl leading-tight mt-1">{o.title}</h2>
         <p className="font-mono text-xs text-mute mt-3">{pay(o)} · {o.workingCondition ?? "—"} · {o.office ?? "—"}</p>
+        {o.rating && (
+          <section className="mt-6">
+            <h3 className="font-mono text-xs uppercase tracking-widest text-mute">Past interns say</h3>
+            <div className="mt-2"><Stars stars={o.rating.stars} count={o.rating.count} size="text-lg" /></div>
+            <ul className="mt-2 space-y-1.5 list-disc pl-5">{o.rating.highlights.map((h, i) => <li key={i}>{h}</li>)}</ul>
+            <p className="mt-2 font-mono text-[10px] text-mute">Source: CEDT Internship Review 2026 · AI-scored 1–5</p>
+          </section>
+        )}
         {o.reasons && o.reasons.length > 0 && (
           <section className="mt-6">
             <h3 className="font-mono text-xs uppercase tracking-widest text-moss">Why it fits</h3>

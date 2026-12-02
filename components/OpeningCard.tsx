@@ -1,5 +1,6 @@
 import type { RankedOpening, Opening } from "@/lib/types";
 import { ScoreBadge } from "./ScoreBadge";
+import { Stars } from "./Stars";
 
 type Item = Opening & Partial<RankedOpening>;
 
@@ -19,6 +20,7 @@ export function OpeningCard({ o, rank, onOpen }: { o: Item; rank?: number; onOpe
         {rank && <div className="font-mono text-xs text-mute pt-1 w-6 shrink-0">{String(rank).padStart(2, "0")}</div>}
         <div className="min-w-0 flex-1">
           <p className="text-sm text-mute truncate">{o.company.nameEn || o.company.nameTh}</p>
+          {o.rating && <div className="mt-0.5"><Stars stars={o.rating.stars} count={o.rating.count} /></div>}
           <h3 className="text-lg font-medium leading-snug mt-0.5">{o.title}</h3>
           <div className="flex flex-wrap gap-1.5 mt-3">
             {o.tags.slice(0, 5).map((t) => (

@@ -37,6 +37,7 @@ export type Opening = {
   isAcceptingApplication: boolean;
   draftCount: number;
   portalUrl: string;
+  rating: { stars: number; count: number; highlights: string[] } | null;
 };
 
 export type RankedOpening = Opening & {

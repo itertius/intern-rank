@@ -5,7 +5,7 @@ import { OpeningCard } from "./OpeningCard";
 import { OpeningDrawer } from "./OpeningDrawer";
 
 type Item = Opening & Partial<RankedOpening>;
-type Sort = "score" | "pay" | "competition";
+type Sort = "score" | "pay" | "competition" | "reviews";
 
 export function App() {
   const [openings, setOpenings] = useState<Opening[]>([]);
@@ -57,7 +57,7 @@ export function App() {
     const f = base.filter((o) =>
       (!onlyOpen || o.isAcceptingApplication) && (!tag || o.tags.includes(tag)) &&
       (!s || `${o.title} ${o.company.nameEn} ${o.company.nameTh} ${o.tags.join(" ")}`.toLowerCase().includes(s)));
-    const key = (o: Item) => sort === "pay" ? o.pay ?? 0 : sort === "competition" ? -(o.quota ? o.draftCount / o.quota : 0) : o.score ?? 0;
+    const key = (o: Item) => sort === "pay" ? o.pay ?? 0 : sort === "reviews" ? o.rating?.stars ?? 0 : sort === "competition" ? -(o.quota ? o.draftCount / o.quota : 0) : o.score ?? 0;
     return sort === "score" && !ranked ? f : [...f].sort((a, b) => key(b) - key(a));
   }, [base, q, tag, onlyOpen, sort, ranked]);
 
@@ -115,7 +115,7 @@ export function App() {
               <option value="">All tags</option>{allTags.map((t) => <option key={t}>{t}</option>)}
             </select>
             <select aria-label="Sort" value={sort} onChange={(e) => setSort(e.target.value as Sort)} className="bg-card border border-line rounded-lg px-3 py-2">
-              <option value="score">{ranked ? "Best fit" : "Default"}</option><option value="pay">Highest pay</option><option value="competition">Least competition</option>
+              <option value="score">{ranked ? "Best fit" : "Default"}</option><option value="reviews">Best reviewed</option><option value="pay">Highest pay</option><option value="competition">Least competition</option>
             </select>
             <label className="flex items-center gap-2 px-2"><input type="checkbox" checked={onlyOpen} onChange={(e) => setOnlyOpen(e.target.checked)} />Open only</label>
           </div>
