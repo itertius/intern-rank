@@ -1,8 +1,35 @@
-export const AUTH_COOKIE = "intern_auth";
+import { betterAuth } from "better-auth";
+import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { nextCookies } from "better-auth/next-js";
+import { db, schema } from "@/lib/db";
 
-export async function authToken(): Promise<string> {
-  const pw = process.env.APP_PASSWORD || "";
-  if (!pw) return "";
-  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${pw}:intern-rank:v1`));
-  return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+const DOMAIN = (process.env.ALLOWED_EMAIL_DOMAIN || "student.chula.ac.th").toLowerCase();
+const EXTRA = (process.env.ALLOWED_EMAILS || "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
+
+/** Only Chula student accounts (plus an explicit allow-list for the owner). */
+export function emailAllowed(email: string | null | undefined): boolean {
+  const e = (email || "").toLowerCase();
+  return e.endsWith(`@${DOMAIN}`) || EXTRA.includes(e);
 }
+
+export const auth = betterAuth({
+  database: drizzleAdapter(db, { provider: "pg", schema }),
+  socialProviders: {
+    google: {
+      clientId: process.env.GOOGLE_CLIENT_ID!,
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
+      hd: DOMAIN, // account-picker hint only; enforced below
+    },
+  },
+  databaseHooks: {
+    user: {
+      create: {
+        before: async (u) => {
+          if (!emailAllowed(u.email)) return false;
+        },
+      },
+    },
+  },
+  session: { cookieCache: { enabled: true, maxAge: 5 * 60 } },
+  plugins: [nextCookies()],
+});

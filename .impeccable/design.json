@@ -1,0 +1,326 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-02T18:48:25.293973+00:00",
+  "title": "Design System: Intern Rank",
+  "extensions": {
+    "colorMeta": {
+      "paper": {
+        "role": "neutral",
+        "displayName": "Warm Paper",
+        "canonical": "oklch(95% 0.013 87)",
+        "tonalRamp": [
+          "#0d0b07",
+          "#2b2922",
+          "#4b4740",
+          "#6c6961",
+          "#8f8c84",
+          "#b4b1a9",
+          "#d6d4ce",
+          "#f0eeea"
+        ]
+      },
+      "card": {
+        "role": "neutral",
+        "displayName": "Form Card",
+        "canonical": "oklch(98% 0.007 89)",
+        "tonalRamp": [
+          "#0c0b09",
+          "#2a2925",
+          "#494843",
+          "#6a6964",
+          "#8e8c87",
+          "#b2b1ad",
+          "#d5d4d1",
+          "#efeeec"
+        ]
+      },
+      "ink": {
+        "role": "primary",
+        "displayName": "Slip Ink",
+        "canonical": "oklch(21% 0.005 248)",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#27292b",
+          "#46484a",
+          "#67696c",
+          "#8a8c8f",
+          "#afb1b4",
+          "#d2d4d6",
+          "#edeff0"
+        ]
+      },
+      "mute": {
+        "role": "neutral",
+        "displayName": "Pencil Gray",
+        "canonical": "oklch(52% 0.009 99)",
+        "tonalRamp": [
+          "#0c0b08",
+          "#2a2924",
+          "#494842",
+          "#6a6963",
+          "#8d8c86",
+          "#b2b1ab",
+          "#d5d4d0",
+          "#efeeeb"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Rule Line",
+        "canonical": "oklch(88% 0.022 86)",
+        "tonalRamp": [
+          "#0e0b05",
+          "#2d281d",
+          "#4d473b",
+          "#6e685b",
+          "#928b7e",
+          "#b6b0a4",
+          "#d8d4ca",
+          "#f1eee7"
+        ]
+      },
+      "signal": {
+        "role": "secondary",
+        "displayName": "Stamp Vermilion",
+        "canonical": "oklch(59% 0.193 34)",
+        "tonalRamp": [
+          "#300000",
+          "#690000",
+          "#940000",
+          "#bf2500",
+          "#e95230",
+          "#ff8364",
+          "#ffb69e",
+          "#ffdac7"
+        ]
+      },
+      "signal-ink": {
+        "role": "secondary",
+        "displayName": "Stamp Ink",
+        "canonical": "oklch(51% 0.166 33)",
+        "tonalRamp": [
+          "#2c0000",
+          "#620000",
+          "#8b0100",
+          "#b4371e",
+          "#de5e45",
+          "#ff8b73",
+          "#ffbba7",
+          "#ffddce"
+        ]
+      },
+      "signal-soft": {
+        "role": "secondary",
+        "displayName": "Faded Stamp",
+        "canonical": "oklch(91% 0.031 40)",
+        "tonalRamp": [
+          "#130805",
+          "#36241d",
+          "#57423b",
+          "#7a635b",
+          "#9e867e",
+          "#c2aca4",
+          "#e1d0ca",
+          "#f8ebe7"
+        ]
+      },
+      "moss": {
+        "role": "tertiary",
+        "displayName": "Moss Tick",
+        "canonical": "oklch(49% 0.072 151)",
+        "tonalRamp": [
+          "#001002",
+          "#053216",
+          "#275333",
+          "#497553",
+          "#6b9976",
+          "#94bd9d",
+          "#bfddc5",
+          "#dff5e3"
+        ]
+      },
+      "star-off": {
+        "role": "neutral",
+        "displayName": "Empty Star",
+        "canonical": "oklch(62% 0.031 89)",
+        "tonalRamp": [
+          "#0f0b03",
+          "#2f2818",
+          "#4e4735",
+          "#706855",
+          "#948c77",
+          "#b8b19e",
+          "#d9d4c6",
+          "#f2eee4"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Page title only."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section titles, drawer title, fit scores."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Opening titles on cards."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Descriptions, reasons, requirements."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Buttons, drawer section labels, meta lines."
+      }
+    },
+    "shadows": [
+      {
+        "name": "modal-lift",
+        "value": "0 25px 50px -12px rgb(22 24 26 / 0.2)",
+        "purpose": "Modal surfaces only (drawer, tray sheet, compare sheet) over a 40% ink backdrop."
+      }
+    ],
+    "motion": [
+      {
+        "name": "rise",
+        "value": "500ms cubic-bezier(0.2, 0.7, 0.2, 1)",
+        "purpose": "Entrance of modal contents and revealed blocks: 8px rise and fade. Disabled under prefers-reduced-motion."
+      },
+      {
+        "name": "state-color",
+        "value": "150ms ease",
+        "purpose": "Hover color/fill transitions on buttons and card borders."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one filled action on a surface (Choose PDF, Compare, In your five).",
+      "html": "<button class=\"ds-btn ds-btn-primary\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 8.5l3.2 3L13 4.5\"/></svg> In your five · #2</button>",
+      "css": "\n.ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:8px;font:500 14px/1.4 'IBM Plex Sans Thai',system-ui,sans-serif;cursor:pointer;transition:background-color .15s,color .15s}\n.ds-btn-primary{background:#16181a;color:#f3efe6;border:1px solid #16181a}.ds-btn-primary:hover{background:#b0331a;border-color:#b0331a}\n.ds-btn-secondary{background:transparent;color:#16181a;border:1px solid #16181a;padding:0 16px}.ds-btn-secondary:hover{background:#16181a;color:#f3efe6}\n.ds-btn:focus-visible{outline:2px solid #d9421f;outline-offset:2px}\n"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Outline action that inverts on hover (Add to my five, Copy my five).",
+      "html": "<button class=\"ds-btn ds-btn-secondary\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M8 3v10M3 8h10\"/></svg> Add to my five</button>",
+      "css": "\n.ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:8px;font:500 14px/1.4 'IBM Plex Sans Thai',system-ui,sans-serif;cursor:pointer;transition:background-color .15s,color .15s}\n.ds-btn-primary{background:#16181a;color:#f3efe6;border:1px solid #16181a}.ds-btn-primary:hover{background:#b0331a;border-color:#b0331a}\n.ds-btn-secondary{background:transparent;color:#16181a;border:1px solid #16181a;padding:0 16px}.ds-btn-secondary:hover{background:#16181a;color:#f3efe6}\n.ds-btn:focus-visible{outline:2px solid #d9421f;outline-offset:2px}\n"
+    },
+    {
+      "name": "Search Field",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "44px field on a Form Card surface with a hairline border.",
+      "html": "<input class=\"ds-field\" placeholder=\"Search…\" aria-label=\"Search openings\">",
+      "css": ".ds-field{min-height:44px;width:176px;padding:0 12px;border-radius:8px;border:1px solid #ddd6c7;background:#fbf9f4;color:#16181a;font:400 14px 'IBM Plex Sans Thai',system-ui,sans-serif;caret-color:#b0331a}.ds-field:focus-visible{outline:2px solid #d9421f;outline-offset:2px}"
+    },
+    {
+      "name": "Tag Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Non-interactive pill for an opening's tags.",
+      "html": "<ul class=\"ds-chips\"><li>Backend</li><li>AI</li><li>Python</li></ul>",
+      "css": ".ds-chips{display:flex;gap:6px;list-style:none;margin:0;padding:0}.ds-chips li{border:1px solid #ddd6c7;border-radius:9999px;padding:2px 8px;font:400 12px 'IBM Plex Sans Thai',system-ui,sans-serif;color:#6b6a64}"
+    },
+    {
+      "name": "Opening Card",
+      "kind": "card",
+      "refersTo": "opening-card",
+      "description": "The core unit: company, review stars, title, tags, reasons, meta, add action, fit score.",
+      "html": "<article class=\"ds-card\"><div class=\"ds-card-main\"><p class=\"ds-co\">MFEC</p><p class=\"ds-stars\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 16 16\" fill=\"currentColor\" stroke=\"currentColor\" stroke-width=\"1.25\" stroke-linejoin=\"round\" style=\"color:#d9421f\" aria-hidden=\"true\"><path d=\"M8 1.8l1.9 4 4.3.5-3.2 3 .9 4.3L8 11.4l-3.9 2.2.9-4.3-3.2-3 4.3-.5z\"/></svg><svg width=\"14\" height=\"14\" viewBox=\"0 0 16 16\" fill=\"currentColor\" stroke=\"currentColor\" stroke-width=\"1.25\" stroke-linejoin=\"round\" style=\"color:#d9421f\" aria-hidden=\"true\"><path d=\"M8 1.8l1.9 4 4.3.5-3.2 3 .9 4.3L8 11.4l-3.9 2.2.9-4.3-3.2-3 4.3-.5z\"/></svg><svg width=\"14\" height=\"14\" viewBox=\"0 0 16 16\" fill=\"currentColor\" stroke=\"currentColor\" stroke-width=\"1.25\" stroke-linejoin=\"round\" style=\"color:#d9421f\" aria-hidden=\"true\"><path d=\"M8 1.8l1.9 4 4.3.5-3.2 3 .9 4.3L8 11.4l-3.9 2.2.9-4.3-3.2-3 4.3-.5z\"/></svg><svg width=\"14\" height=\"14\" viewBox=\"0 0 16 16\" fill=\"currentColor\" stroke=\"currentColor\" stroke-width=\"1.25\" stroke-linejoin=\"round\" style=\"color:#8e8672\" aria-hidden=\"true\"><path d=\"M8 1.8l1.9 4 4.3.5-3.2 3 .9 4.3L8 11.4l-3.9 2.2.9-4.3-3.2-3 4.3-.5z\"/></svg><svg width=\"14\" height=\"14\" viewBox=\"0 0 16 16\" fill=\"currentColor\" stroke=\"currentColor\" stroke-width=\"1.25\" stroke-linejoin=\"round\" style=\"color:#8e8672\" aria-hidden=\"true\"><path d=\"M8 1.8l1.9 4 4.3.5-3.2 3 .9 4.3L8 11.4l-3.9 2.2.9-4.3-3.2-3 4.3-.5z\"/></svg> <span>3.0 · 1 review</span></p><h3>IT Operations Specialist Internship</h3><ul class=\"ds-tags\"><li>Intern</li><li>ERP</li></ul><p class=\"ds-meta\">150 บาท/วัน · On-Site · <b>6 drafts for 2 seats</b></p></div><div class=\"ds-score\"><div>92</div><small>AI fit</small></div><button class=\"ds-add\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M8 3v10M3 8h10\"/></svg> Add to my five</button></article>",
+      "css": ".ds-card{position:relative;display:grid;grid-template-columns:1fr auto;gap:16px;max-width:520px;padding:20px;background:#fbf9f4;border:1px solid #ddd6c7;border-radius:12px;font-family:'IBM Plex Sans Thai',system-ui,sans-serif;color:#16181a}.ds-card:hover{border-color:#16181a}.ds-co{margin:0;font-size:14px;color:#6b6a64}.ds-stars{margin:2px 0 0;display:flex;align-items:center;gap:1px;font-size:12px;color:#6b6a64}.ds-stars span{margin-left:6px}.ds-card h3{margin:4px 0 0;font-size:18px;font-weight:500;line-height:1.375}.ds-tags{display:flex;gap:6px;list-style:none;margin:12px 0 0;padding:0}.ds-tags li{border:1px solid #ddd6c7;border-radius:9999px;padding:2px 8px;font-size:12px;color:#6b6a64}.ds-meta{margin:12px 0 0;font-size:12px;color:#6b6a64}.ds-meta b{color:#b0331a;font-weight:500}.ds-score{text-align:right;font-family:'Instrument Serif',serif;font-size:48px;line-height:1}.ds-score small{display:block;margin-top:4px;font:400 12px 'IBM Plex Sans Thai',system-ui,sans-serif;color:#6b6a64}.ds-add{grid-column:1/-1;justify-self:start;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid #16181a;border-radius:8px;background:transparent;color:#16181a;font:500 14px 'IBM Plex Sans Thai',system-ui,sans-serif;cursor:pointer}.ds-add:hover{background:#16181a;color:#f3efe6}"
+    },
+    {
+      "name": "Your Five Slot",
+      "kind": "custom",
+      "refersTo": "opening-card",
+      "description": "A filled slot in the tray: rank number, company and title, move and remove controls.",
+      "html": "<ol class=\"ds-slots\"><li class=\"ds-slot\"><span class=\"ds-n\">1</span><div><small>BBL</small><strong>Software Engineer</strong></div></li><li class=\"ds-slot ds-empty\"><span class=\"ds-n\">2</span>Empty. Add an opening.</li></ol>",
+      "css": ".ds-slots{list-style:none;margin:0;padding:0;width:280px;display:grid;gap:8px;font-family:'IBM Plex Sans Thai',system-ui,sans-serif}.ds-slot{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;background:#fbf9f4;border:1px solid #ddd6c7;border-radius:8px;color:#16181a}.ds-n{width:20px;padding-top:2px;font-size:14px;color:#6b6a64;font-variant-numeric:tabular-nums}.ds-slot small{display:block;font-size:12px;color:#6b6a64}.ds-slot strong{font-size:14px;font-weight:500}.ds-empty{align-items:center;min-height:56px;background:transparent;border-style:dashed;font-size:14px;color:#6b6a64}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Selection Slip",
+    "overview": "A paper form for choosing exactly five. The page is warm paper, the type is ink-black, and a single vermilion stamp marks what needs attention. Everything is arranged around one decision: which five openings, in which order. The interface should feel calm and decisive, a little bureaucratic in the good sense of a form that knows what it is for.\n\nDensity is high because the job is comparison: 144 openings, each card readable in a few seconds. Hierarchy does the work, not decoration. Serif numerals carry the scores; sans text carries the reasons; vermilion is reserved for the few things a student must not miss (competition, closed, what's missing).",
+    "keyCharacteristics": [
+      "Warm paper and ink; one accent, used sparingly.",
+      "Serif display for headings and scores, sans for everything that is read or clicked.",
+      "Hairline borders and tonal layering instead of shadows.",
+      "Every card scannable in seconds; the primary action is always visible on the card.",
+      "Calm, decisive, dense but scannable. Not a dashboard."
+    ],
+    "rules": [
+      {
+        "name": "The One Stamp Rule",
+        "body": "Vermilion is the only accent. If a screen has more than a few vermilion marks, something is shouting that should be quiet.",
+        "section": "colors"
+      },
+      {
+        "name": "The Text-Safe Stamp Rule",
+        "body": "Vermilion text uses Stamp Ink (#b0331a), never the lighter Stamp Vermilion. The lighter value is for fills and graphics.",
+        "section": "colors"
+      },
+      {
+        "name": "The Warm Neutral Rule",
+        "body": "No cool grays and no pure white or black. Every neutral leans paper.",
+        "section": "colors"
+      },
+      {
+        "name": "The Numerals Are Serif Rule",
+        "body": "Scores (the large fit number) are set in the serif display face with tabular figures. Rank and count numerals elsewhere use tabular figures in the sans.",
+        "section": "typography"
+      },
+      {
+        "name": "The No Eyebrow Rule",
+        "body": "Headings are not preceded by small caps or mono labels. The heading carries its own weight.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat-At-Rest Rule",
+        "body": "Cards and controls carry no shadow. State is shown by border and fill: a hovered card's hairline turns ink; a chosen card keeps an ink border.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** keep vermilion rare: filled stars, \"Closed\", crowded-seat counts, gaps, errors, hover fills.",
+      "**Do** use Stamp Ink (#b0331a) for any vermilion text and for hover fills behind paper text.",
+      "**Do** set scores in Instrument Serif with tabular figures.",
+      "**Do** keep every control at 44px minimum height and every card fully tappable.",
+      "**Do** show state with border and fill inversion, not shadow.",
+      "**Do** label what is estimated: \"AI fit\", \"estimate\", review counts, \"AI-scored\".",
+      "**Do** keep Thai and English both legible: IBM Plex Sans Thai body, serif fallback to Plex for Thai glyphs."
+    ],
+    "donts": [
+      "**Don't** use Stamp Vermilion (#d9421f) for text; it fails contrast at small sizes.",
+      "**Don't** make it look like a dashboard: no KPI tiles, progress rings, sparklines, or charts for their own sake.",
+      "**Don't** use cool grays, pure white, pure black, or gradients.",
+      "**Don't** add shadows to cards, buttons or chips.",
+      "**Don't** put an eyebrow or tracked uppercase label above headings.",
+      "**Don't** use Unicode glyphs or emoji as icons; icons are drawn SVG in one 1.75px round-cap stroke.",
+      "**Don't** nest cards inside cards, or wrap headings and lists inside a `<button>`.",
+      "**Don't** wrap an entire card in a button; use a heading link and a separate action."
+    ]
+  }
+}

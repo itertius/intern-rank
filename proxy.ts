@@ -1,10 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { AUTH_COOKIE, authToken } from "@/lib/auth";
+import { getSessionCookie } from "better-auth/cookies";
 
+// Optimistic gate only: real session checks happen in each route handler (lib/session.ts).
 export async function proxy(req: NextRequest) {
-  const expected = await authToken();
-  const got = req.cookies.get(AUTH_COOKIE)?.value;
-  if (expected && got === expected) return NextResponse.next();
+  if (getSessionCookie(req)) return NextResponse.next();
   if (req.nextUrl.pathname.startsWith("/api/")) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
@@ -12,5 +11,5 @@ export async function proxy(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!login|_next/static|_next/image|favicon.ico).*)"],
+  matcher: ["/((?!login|api/auth|_next/static|_next/image|favicon.ico).*)"],
 };
