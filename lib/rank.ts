@@ -1,6 +1,6 @@
 import { generateText, Output } from "ai";
 import { google } from "@ai-sdk/google";
-import { AiRankingSchema, ResumeProfileSchema, type Opening, type RankedOpening, type ResumeProfile } from "./types";
+import { AiRankingSchema, ResumeProfileSchema, type Opening, type ResumeProfile } from "./types";
 
 const MODEL = google(process.env.GEMINI_MODEL || "gemini-2.5-flash");
 
@@ -41,20 +41,4 @@ export async function aiRank(profile: ResumeProfile, candidates: Opening[]) {
     prompt: `CANDIDATE PROFILE:\n${JSON.stringify(profile)}\n\nOPENINGS:\n${JSON.stringify(list)}`,
   });
   return new Map(output.rankings.map((r) => [r.openingId, r]));
-}
-
-export function merge(
-  openings: Opening[],
-  local: Map<number, number>,
-  ai: Map<number, { score: number; reasons: string[]; gaps: string[] }>,
-): RankedOpening[] {
-  return openings
-    .map((o): RankedOpening => {
-      const a = ai.get(o.openingId);
-      return a
-        ? { ...o, score: Math.round(a.score), aiReviewed: true, reasons: a.reasons, gaps: a.gaps }
-        : // un-reviewed: capped below AI-reviewed range so ordering stays meaningful
-          { ...o, score: Math.min(Math.round((local.get(o.openingId) || 0) * 0.5), 49), aiReviewed: false, reasons: [], gaps: [] };
-    })
-    .sort((a, b) => Number(b.aiReviewed) - Number(a.aiReviewed) || b.score - a.score);
 }

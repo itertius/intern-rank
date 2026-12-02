@@ -49,8 +49,19 @@ export type RankedOpening = Opening & {
 
 export type RankEvent =
   | { type: "step"; step: "resume" | "openings" | "prefilter" | "rank"; message: string }
-  | { type: "result"; profile: ResumeProfile; ranked: RankedOpening[] }
-  | { type: "error"; message: string; code?: "portal-auth" | "other" };
+  | { type: "result"; profile: ResumeProfile; ranked: RankedOpening[]; usage: Usage; staleSince: string | null }
+  | { type: "error"; message: string; code?: "portal-auth" | "ai-quota" | "cap" | "other" };
+
+/** Saved ranking: AI reviews + local scores. Re-joined with live openings via merge(). */
+export type RankingData = {
+  ai: { openingId: number; score: number; reasons: string[]; gaps: string[] }[];
+  local: [number, number][];
+};
+
+export type Usage = { rank: { used: number; limit: number }; notes: { used: number; limit: number } };
+
+export type Prefs = { minPay: number | null; modes: string[]; strict: boolean };
+export const DEFAULT_PREFS: Prefs = { minPay: null, modes: [], strict: false };
 
 export type SessionInfo = {
   title: string;

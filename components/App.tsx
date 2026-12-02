@@ -1,8 +1,11 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { Item, Opening, RankedOpening, RankEvent, ResumeProfile, SessionInfo } from "@/lib/types";
+import { useRouter } from "next/navigation";
+import type { Item, Opening, RankedOpening, RankEvent, RankingData, ResumeProfile, SessionInfo, Usage } from "@/lib/types";
 import { competition, deadlineLabel } from "@/lib/format";
-import { usePicks } from "@/lib/picks";
+import { merge } from "@/lib/merge";
+import { authClient } from "@/lib/auth-client";
+import { hydratePicks, usePicks } from "@/lib/picks";
 import { Compare } from "./Compare";
 import { OpeningCard } from "./OpeningCard";
 import { OpeningDrawer } from "./OpeningDrawer";
@@ -12,15 +15,22 @@ type Sort = "score" | "reviews" | "pay" | "competition";
 
 function friendlyError(msg: string, code?: string) {
   if (code === "portal-auth") return "The portal login used by this app has expired. Ask the site owner to refresh it, then try again.";
+  if (code === "cap") return msg;
+  if (code === "ai-quota") return msg;
   if (/quota|429|RESOURCE_EXHAUSTED|rate/i.test(msg)) return "The AI service is busy or out of free quota. Wait a minute and upload your resume again.";
   return msg;
 }
 
 export function App() {
+  const router = useRouter();
   const [openings, setOpenings] = useState<Opening[]>([]);
   const [session, setSession] = useState<SessionInfo | null>(null);
-  const [ranked, setRanked] = useState<RankedOpening[] | null>(null);
+  const [fresh, setFresh] = useState<RankedOpening[] | null>(null);
+  const [savedRanking, setSavedRanking] = useState<RankingData | null>(null);
   const [profile, setProfile] = useState<ResumeProfile | null>(null);
+  const [me, setMe] = useState<{ name: string; email: string } | null>(null);
+  const [usage, setUsage] = useState<Usage | null>(null);
+  const [staleSince, setStaleSince] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [step, setStep] = useState<string | null>(null);
   const [selected, setSelected] = useState<Item | null>(null);
@@ -40,20 +50,33 @@ export function App() {
   const picksStore = usePicks(slots);
 
   useEffect(() => {
-    fetch("/api/openings").then(async (r) => {
+    const mine = fetch("/api/me").then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    Promise.all([fetch("/api/openings"), mine]).then(async ([r, m]) => {
       const j = await r.json();
+      if (m) { setMe(m.user); setUsage(m.usage); setProfile(m.profile); setSavedRanking(m.ranking); hydratePicks(m.picks); }
       if (!r.ok) setError(friendlyError(j.error ?? "Failed to load openings", j.code));
-      else { setOpenings(j.openings); setSession(j.session); picksStore.prune(new Set(j.openings.map((o: Opening) => o.openingId))); }
+      else {
+        setOpenings(j.openings); setSession(j.session); setStaleSince(j.staleSince ?? null);
+        picksStore.prune(new Set(j.openings.map((o: Opening) => o.openingId)));
+      }
     }).catch(() => setError("Couldn't load the openings. Check your connection and reload."));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const upload = useCallback(async (file: File) => {
-    setError(null); setStep("Uploading your resume"); setRanked(null);
-    const fd = new FormData(); fd.set("resume", file);
+  const savedRanked = useMemo(
+    () => (savedRanking && openings.length ? merge(openings, new Map(savedRanking.local), new Map(savedRanking.ai.map((r) => [r.openingId, r]))) : null),
+    [savedRanking, openings],
+  );
+  const ranked = fresh ?? (step ? null : savedRanked);
+
+  const rank = useCallback(async (file?: File) => {
+    setError(null); setStep(file ? "Uploading your resume" : "Starting"); setFresh(null);
     try {
-      const res = await fetch("/api/rank", { method: "POST", body: fd });
-      if (!res.ok || !res.body) { setError(friendlyError((await res.json().catch(() => ({}))).error ?? "Upload failed", undefined)); setStep(null); return; }
+      let init: RequestInit;
+      if (file) { const fd = new FormData(); fd.set("resume", file); init = { method: "POST", body: fd }; }
+      else init = { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ useSaved: true }) };
+      const res = await fetch("/api/rank", init);
+      if (!res.ok || !res.body) { const j = await res.json().catch(() => ({})); setError(friendlyError(j.error ?? "Upload failed", j.code)); setStep(null); return; }
       const reader = res.body.getReader(); const dec = new TextDecoder(); let buf = "";
       for (;;) {
         const { done, value } = await reader.read(); if (done) break;
@@ -63,11 +86,19 @@ export function App() {
           const ev: RankEvent = JSON.parse(line);
           if (ev.type === "step") setStep(ev.message);
           else if (ev.type === "error") { setError(friendlyError(ev.message, ev.code)); setStep(null); }
-          else { setRanked(ev.ranked); setProfile(ev.profile); setStep(null); setAnnounce(`Ranked ${ev.ranked.length} openings against your resume.`); }
+          else { setFresh(ev.ranked); setProfile(ev.profile); setUsage(ev.usage); setStaleSince(ev.staleSince); setStep(null); setAnnounce(`Ranked ${ev.ranked.length} openings against your resume.`); }
         }
       }
     } catch { setError("Network error. Check your connection and try again."); setStep(null); }
   }, []);
+
+  const upload = rank;
+  const signOut = async () => { await authClient.signOut(); router.replace("/login"); };
+  const deleteMe = async () => {
+    if (!window.confirm("Delete your saved resume summary, ranking, picks and account from this app? This can't be undone.")) return;
+    await fetch("/api/me", { method: "DELETE" });
+    await signOut();
+  };
 
   const base: Item[] = ranked ?? openings;
   const byId = useMemo(() => new Map(base.map((o) => [o.openingId, o])), [base]);
@@ -125,6 +156,11 @@ export function App() {
   return (
     <div className="mx-auto max-w-6xl px-5 pb-28 pt-10 sm:px-8 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-10 lg:pb-16">
       <main>
+        <nav aria-label="Account" className="mb-6 flex flex-wrap items-center justify-end gap-x-5 text-sm text-mute">
+          {me && <span className="truncate">{me.name}</span>}
+          <button onClick={signOut} className="min-h-11 hover:text-ink hover:underline">Sign out</button>
+          <button onClick={deleteMe} className="min-h-11 hover:text-ink hover:underline">Delete my data</button>
+        </nav>
         <header>
           <h1 className="font-serif text-6xl leading-[0.92] sm:text-8xl">Find your five.</h1>
           <p className="mt-4 max-w-xl text-mute">
@@ -146,11 +182,22 @@ export function App() {
             <>
               <p className="text-lg">{ranked ? "Rank again with another resume" : "Drop your resume PDF here"}</p>
               <button onClick={() => fileRef.current?.click()} className="mt-3 inline-flex min-h-11 items-center rounded-lg bg-ink px-5 font-medium text-paper transition-colors hover:bg-signal-ink">Choose PDF</button>
-              <p className="mt-3 text-sm text-mute">Max 4 MB. Your resume is sent to Google&apos;s Gemini AI to be scored. This app does not store it.</p>
+              {profile && (
+                <button onClick={() => rank()} className="ml-2 mt-3 inline-flex min-h-11 items-center rounded-lg border border-ink px-4 font-medium transition-colors hover:bg-ink hover:text-paper">Re-rank with my saved resume</button>
+              )}
+              <p className="mt-3 text-sm text-mute">
+                Max 4 MB. The PDF is sent to Google&apos;s Gemini AI to be scored, then discarded. We keep only a short summary of your skills so your ranking and picks are here next time.
+                {usage && <> {Math.max(0, usage.rank.limit - usage.rank.used)} of {usage.rank.limit} rankings left today.</>}
+              </p>
             </>
           )}
         </section>
 
+        {staleSince && (
+          <p role="status" className="mt-4 rounded-lg border border-line bg-card px-4 py-3 text-sm">
+            Openings shown are from {new Date(staleSince).toLocaleString()}. The portal login used by this app has expired, so seats and draft counts may be out of date.
+          </p>
+        )}
         {error && <p role="alert" className="mt-4 rounded-lg border border-signal-ink bg-signal-soft px-4 py-3 text-sm">{error}</p>}
 
         {profile && (
