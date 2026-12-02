@@ -9,7 +9,9 @@
   --color-ink: #16181a;
   --color-mute: #6b6a64;
   --color-line: #ddd6c7;
-  --color-signal: #d9421f;
+  --color-signal: #d9421f; /* graphics + fills only: 3.9:1 on paper */
+  --color-signal-ink: #b0331a; /* text + hover fills: >=4.8:1 on paper, card, signal-soft */
+  --color-star-off: #8e8672;
   --color-signal-soft: #f6dcd3;
   --color-moss: #3f6b4a;
 }
@@ -21,7 +23,11 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-::selection { background: var(--color-signal); color: white; }
+::selection { background: var(--color-signal-ink); color: var(--color-card); }
+html { scrollbar-color: var(--color-line) var(--color-paper); accent-color: var(--color-signal-ink); }
+input, select, textarea { caret-color: var(--color-signal-ink); }
+h1, h2, h3 { text-wrap: balance; }
+.tnum { font-variant-numeric: tabular-nums; }
 
 .rise { animation: rise .5s cubic-bezier(.2,.7,.2,1) both; }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }

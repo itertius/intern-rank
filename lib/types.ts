@@ -51,3 +51,13 @@ export type RankEvent =
   | { type: "step"; step: "resume" | "openings" | "prefilter" | "rank"; message: string }
   | { type: "result"; profile: ResumeProfile; ranked: RankedOpening[] }
   | { type: "error"; message: string; code?: "portal-auth" | "other" };
+
+export type SessionInfo = {
+  title: string;
+  groupTitle: string;
+  slots: number;
+  rankingDeadline: string | null;
+};
+
+/** An opening as shown in the UI: always an Opening, plus ranking data once a resume has been scored. */
+export type Item = Opening & Partial<RankedOpening>;

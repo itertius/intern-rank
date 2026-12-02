@@ -1,4 +1,4 @@
-import type { Opening } from "./types";
+import type { Opening, SessionInfo } from "./types";
 import { ratingFor } from "./ratings";
 
 const BASE = "https://cedtintern.cp.eng.chula.ac.th/api";
@@ -91,4 +91,18 @@ export async function fetchOpenings(): Promise<Opening[]> {
     ),
   );
   return [first, ...rest].flatMap((p) => p.items).map((o) => normalize(o, sid));
+}
+
+export async function fetchSession(): Promise<SessionInfo | null> {
+  const sid = Number(sessionId());
+  const all = await portalGet("/common/sessions");
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const s = (all as any[]).find((x) => x.sessionId === sid);
+  if (!s) return null;
+  return {
+    title: s.title,
+    groupTitle: s.sessionGroupTitle,
+    slots: s.maximumApplicationPerStudent ?? 5,
+    rankingDeadline: s.studentRankingDeadline ?? null,
+  };
 }

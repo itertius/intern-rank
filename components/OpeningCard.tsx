@@ -1,48 +1,61 @@
-import type { RankedOpening, Opening } from "@/lib/types";
+import type { Item } from "@/lib/types";
+import { isCrowded, pay, seats } from "@/lib/format";
+import { PickButton } from "./PickButton";
 import { ScoreBadge } from "./ScoreBadge";
 import { Stars } from "./Stars";
 
-type Item = Opening & Partial<RankedOpening>;
+type Props = {
+  o: Item;
+  rank?: number;
+  pickIndex: number;
+  full: boolean;
+  onOpen: () => void;
+  onAdd: () => void;
+  onRemove: () => void;
+  onSwap: () => void;
+};
 
-export function pay(o: Opening) {
-  return o.pay ? `${o.pay.toLocaleString()} ${o.payUnit ?? ""}`.trim() : "No pay listed";
-}
-
-export function OpeningCard({ o, rank, onOpen }: { o: Item; rank?: number; onOpen: () => void }) {
-  const hasScore = typeof o.score === "number";
-  const competition = o.quota ? o.draftCount / o.quota : 0;
+export function OpeningCard({ o, rank, pickIndex, full, onOpen, onAdd, onRemove, onSwap }: Props) {
+  const scored = typeof o.score === "number";
   return (
-    <button
-      onClick={onOpen}
-      className="group w-full text-left bg-card border border-line rounded-xl p-5 hover:border-ink transition-colors rise"
+    <article
+      className={`relative rounded-xl border bg-card p-5 transition-colors hover:border-ink ${pickIndex >= 0 ? "border-ink" : "border-line"}`}
     >
       <div className="flex gap-4">
-        {rank && <div className="font-mono text-xs text-mute pt-1 w-6 shrink-0">{String(rank).padStart(2, "0")}</div>}
+        {rank && <div className="w-8 shrink-0 pt-1 text-sm text-mute tnum" aria-label={`Rank ${rank}`}>{rank}</div>}
         <div className="min-w-0 flex-1">
-          <p className="text-sm text-mute truncate">{o.company.nameEn || o.company.nameTh}</p>
+          <p className="truncate text-sm text-mute">{o.company.nameEn || o.company.nameTh}</p>
           {o.rating && <div className="mt-0.5"><Stars stars={o.rating.stars} count={o.rating.count} /></div>}
-          <h3 className="text-lg font-medium leading-snug mt-0.5">{o.title}</h3>
-          <div className="flex flex-wrap gap-1.5 mt-3">
+          <h3 className="mt-1 text-lg font-medium leading-snug">
+            <button
+              onClick={onOpen}
+              className="text-left after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-signal"
+            >
+              {o.title}
+            </button>
+          </h3>
+          <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Tags">
             {o.tags.slice(0, 5).map((t) => (
-              <span key={t} className="text-xs px-2 py-0.5 rounded-full border border-line text-mute">{t}</span>
+              <li key={t} className="rounded-full border border-line px-2 py-0.5 text-xs text-mute">{t}</li>
             ))}
-          </div>
+          </ul>
           {o.reasons && o.reasons.length > 0 && (
             <ul className="mt-3 space-y-1 text-sm">
-              {o.reasons.slice(0, 2).map((r, i) => (
-                <li key={i} className="flex gap-2"><span className="text-moss" aria-hidden>+</span>{r}</li>
-              ))}
+              {o.reasons.slice(0, 2).map((r, i) => (<li key={i} className="flex gap-2"><span className="text-moss" aria-hidden>+</span><span>{r}</span></li>))}
             </ul>
           )}
-          <div className="flex flex-wrap gap-x-4 gap-y-1 mt-3 font-mono text-xs text-mute">
+          <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-mute">
             <span>{pay(o)}</span>
             {o.workingCondition && <span>{o.workingCondition}</span>}
-            <span className={competition >= 3 ? "text-signal" : ""}>{o.draftCount} drafts / {o.quota} seat{o.quota === 1 ? "" : "s"}</span>
-            {!o.isAcceptingApplication && <span className="text-signal">Closed</span>}
-          </div>
+            <span className={isCrowded(o) ? "font-medium text-signal-ink" : ""}>{seats(o)}</span>
+            {!o.isAcceptingApplication && <span className="font-medium text-signal-ink">Closed</span>}
+          </p>
         </div>
-        {hasScore && <ScoreBadge score={o.score!} aiReviewed={!!o.aiReviewed} />}
+        {scored && <ScoreBadge score={o.score!} aiReviewed={!!o.aiReviewed} />}
       </div>
-    </button>
+      <div className="relative z-10 mt-4">
+        <PickButton item={o} pickIndex={pickIndex} full={full} onAdd={onAdd} onRemove={onRemove} onSwap={onSwap} />
+      </div>
+    </article>
   );
 }
