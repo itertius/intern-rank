@@ -43,3 +43,6 @@ next-env.d.ts
 # scraped review data (private)
 /data/raw/
 /.playwright-mcp/
+
+# private review summaries (from a Chula-only sheet); deployed from the owner machine only
+/data/ratings.json
