@@ -78,3 +78,7 @@ Hi, I'm **Witsanupong Kolakul**, a CEDT student at Chulalongkorn University. I b
 - GitHub: [@itertius](https://github.com/itertius)
 
 Issues and ideas are welcome.
+
+## License
+
+[MIT](LICENSE). The MIT license covers the code only; it does not cover the CEDT portal's data or the private review summaries.
