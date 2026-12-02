@@ -11,12 +11,12 @@ type Props = {
   className?: string;
 };
 
-const base = "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 text-sm font-medium transition-colors";
+const base = "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-4 text-sm font-medium transition-colors";
 
 export function PickButton({ item, pickIndex, full, onAdd, onRemove, onSwap, className = "" }: Props) {
   if (pickIndex >= 0) {
     return (
-      <button onClick={onRemove} className={`${base} bg-ink text-paper hover:bg-signal-ink ${className}`} aria-label={`Remove ${item.title} from your five (currently pick ${pickIndex + 1})`}>
+      <button onClick={onRemove} className={`${base} bg-cta text-cta-text hover:brightness-110 ${className}`} aria-label={`Remove ${item.title} from your five (currently pick ${pickIndex + 1})`}>
         <Check /> In your five · #{pickIndex + 1}
       </button>
     );

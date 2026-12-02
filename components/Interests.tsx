@@ -29,7 +29,7 @@ export function Interests({ tags, draftTags, note, weight, hasScores, dirty, bus
 
   return (
     <section aria-labelledby="int-h" className="mt-10 rounded-2xl border border-line bg-card p-5">
-      <h2 id="int-h" className="font-serif text-3xl">What you want to do</h2>
+      <h2 id="int-h" className="font-display text-xl font-bold sm:text-2xl">What you want to do</h2>
       <p className="mt-1 max-w-xl text-sm text-mute">Resume fit says what you can do. This says what you&apos;d enjoy. Pick up to 12 tags and add a line in your own words. Openings are then ranked by both.</p>
 
       <fieldset className="mt-4">
@@ -41,7 +41,7 @@ export function Interests({ tags, draftTags, note, weight, hasScores, dirty, bus
               <li key={t}>
                 <button
                   type="button" aria-pressed={on} onClick={() => toggle(t)}
-                  className={`min-h-11 rounded-full border px-3.5 text-sm transition-colors ${on ? "border-ink bg-ink text-paper" : "border-line hover:border-ink"}`}
+                  className={`min-h-11 rounded-full border px-3.5 text-sm transition-colors ${on ? "border-signal-ink bg-signal-soft text-ink" : "border-line hover:border-ink"}`}
                 >
                   {t}
                 </button>
@@ -69,7 +69,7 @@ export function Interests({ tags, draftTags, note, weight, hasScores, dirty, bus
       <div className="mt-3 flex flex-wrap items-center gap-3">
         <button
           type="button" onClick={onApply} disabled={busy || capped || (!dirty && hasScores) || (empty && !hasScores)}
-          className="inline-flex min-h-11 items-center rounded-lg bg-ink px-5 text-sm font-medium text-paper transition-colors hover:bg-signal-ink disabled:opacity-40 disabled:hover:bg-ink"
+          className="inline-flex min-h-11 items-center rounded-full bg-cta px-5 text-sm font-bold text-cta-text transition-colors hover:brightness-110 disabled:opacity-40 disabled:hover:bg-cta"
         >
           {busy ? "Scoring 144 openings…" : empty && hasScores ? "Clear my interests" : hasScores && !dirty ? "Interests applied" : "Rank by my interests"}
         </button>

@@ -29,7 +29,7 @@ export function OpeningCard({ o, rank, interest, pickIndex, full, onOpen, onAdd,
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm text-mute">{o.company.nameEn || o.company.nameTh}</p>
           {o.rating && <div className="mt-0.5"><Stars stars={o.rating.stars} count={o.rating.count} /></div>}
-          <h3 className="mt-1 text-lg font-medium leading-snug">
+          <h3 className="mt-1 font-display text-base font-semibold leading-snug">
             <button
               onClick={onOpen}
               className="text-left after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-signal"
@@ -44,7 +44,7 @@ export function OpeningCard({ o, rank, interest, pickIndex, full, onOpen, onAdd,
           </ul>
           {o.reasons && o.reasons.length > 0 && (
             <ul className="mt-3 space-y-1 text-sm">
-              {o.reasons.slice(0, 2).map((r, i) => (<li key={i} className="flex gap-2"><span className="text-moss" aria-hidden>+</span><span>{r}</span></li>))}
+              {o.reasons.slice(0, 2).map((r, i) => (<li key={i} className="flex gap-2"><span className="text-violet" aria-hidden>+</span><span>{r}</span></li>))}
             </ul>
           )}
           {interest && (

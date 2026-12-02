@@ -12,6 +12,7 @@ import { OpeningDrawer } from "./OpeningDrawer";
 import { TrayPanel } from "./TrayPanel";
 import { PrefsPanel } from "./Prefs";
 import { Interests } from "./Interests";
+import { AppBar } from "./AppBar";
 import { blended } from "@/lib/interests";
 
 type Sort = "score" | "reviews" | "pay" | "competition";
@@ -220,15 +221,16 @@ export function App() {
   const deadline = deadlineLabel(session?.rankingDeadline ?? null);
 
   return (
-    <div className="mx-auto max-w-6xl px-5 pb-28 pt-10 sm:px-8 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-10 lg:pb-16">
+    <>
+    <a href="#openings" className="skip-link">Skip to openings</a>
+    <AppBar>
+      {me && <span className="hidden max-w-40 truncate text-[#b8c2da] sm:inline">{me.name}</span>}
+      <button onClick={signOut} className="inline-flex min-h-11 items-center rounded-full border border-white/15 px-4 text-sm font-medium text-[#eef2ff] transition-colors hover:border-white/40">Sign out</button>
+    </AppBar>
+    <div className="mx-auto max-w-6xl px-5 pb-28 pt-28 sm:px-8 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-10 lg:pb-16">
       <main>
-        <nav aria-label="Account" className="mb-6 flex flex-wrap items-center justify-end gap-x-5 text-sm text-mute">
-          {me && <span className="truncate">{me.name}</span>}
-          <button onClick={signOut} className="min-h-11 hover:text-ink hover:underline">Sign out</button>
-          <button onClick={deleteMe} className="min-h-11 hover:text-ink hover:underline">Delete my data</button>
-        </nav>
         <header>
-          <h1 className="font-serif text-6xl leading-[0.92] sm:text-8xl">Find your five.</h1>
+          <h1 className="font-display text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-6xl">Find your five.</h1>
           <p className="mt-4 max-w-xl text-mute">
             Drop your resume. Every opening is scored against it. You must submit exactly {slots} in the portal, so make them count.
             {session && <> {session.groupTitle} session {session.title}{deadline && <>, ranking closes {deadline}</>}.</>}
@@ -247,9 +249,9 @@ export function App() {
           ) : (
             <>
               <p className="text-lg">{ranked ? "Rank again with another resume" : "Drop your resume PDF here"}</p>
-              <button onClick={() => fileRef.current?.click()} disabled={capped} className="mt-3 inline-flex min-h-11 items-center rounded-lg bg-ink px-5 font-medium text-paper transition-colors hover:bg-signal-ink disabled:opacity-40 disabled:hover:bg-ink">Choose PDF</button>
+              <button onClick={() => fileRef.current?.click()} disabled={capped} className="mt-3 inline-flex min-h-11 items-center rounded-full bg-cta px-5 font-bold text-cta-text transition-colors hover:brightness-110 disabled:opacity-40 disabled:hover:bg-cta">Choose PDF</button>
               {profile && (
-                <button onClick={() => rank()} disabled={capped} className="ml-2 mt-3 inline-flex min-h-11 items-center rounded-lg border border-ink px-4 font-medium transition-colors hover:bg-ink hover:text-paper disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-ink">Re-rank with my saved resume</button>
+                <button onClick={() => rank()} disabled={capped} className="ml-2 mt-3 inline-flex min-h-11 items-center rounded-full border border-ink px-4 font-medium transition-colors hover:bg-ink hover:text-paper disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-ink">Re-rank with my saved resume</button>
               )}
               <p className="mt-3 text-sm text-mute">
                 Max 4 MB. The PDF is sent to Google&apos;s Gemini AI to be scored, then discarded. We keep only a short summary of your skills so your ranking and picks are here next time.
@@ -272,7 +274,7 @@ export function App() {
           <section className="rise mt-8">
             <h2 className="text-sm font-medium text-mute">What we read from your resume</h2>
             <p className="mt-2 max-w-2xl">{profile.summary}</p>
-            <ul className="mt-3 flex flex-wrap gap-1.5">{profile.skills.slice(0, 16).map((s) => <li key={s} className="rounded-full bg-ink px-2 py-0.5 text-xs text-paper">{s}</li>)}</ul>
+            <ul className="mt-3 flex flex-wrap gap-2">{profile.skills.slice(0, 16).map((s) => <li key={s} className="rounded-lg border border-line bg-card px-2.5 py-1 text-xs font-medium">{s}</li>)}</ul>
           </section>
         )}
 
@@ -280,11 +282,11 @@ export function App() {
           busy={iBusy} error={iError} left={usage ? Math.max(0, usage.interests.limit - usage.interests.used) : null}
           onTags={setDraftTags} onNote={setDraftNote} onWeight={setWeight} onApply={applyInterests} />
 
-        <section className="mt-12">
+        <section id="openings" className="mt-12 scroll-mt-24">
           <div className="flex flex-wrap items-end justify-between gap-3">
-            <h2 className="font-serif text-4xl">{ranked ? "All openings, ranked" : "All openings"} <span className="align-middle text-sm text-mute tnum">{list.length}</span></h2>
+            <h2 className="font-display text-2xl font-bold sm:text-3xl">{ranked ? "All openings, ranked" : "All openings"} <span className="align-middle text-sm text-mute tnum">{list.length}</span></h2>
             {ranked && picks.length < slots && (
-              <button onClick={fillTop} className="inline-flex min-h-11 items-center rounded-lg border border-ink px-4 text-sm font-medium hover:bg-ink hover:text-paper">Start my five with the best matches</button>
+              <button onClick={fillTop} className="inline-flex min-h-11 items-center rounded-full border border-ink px-4 text-sm font-medium hover:bg-ink hover:text-paper">Start my five with the best matches</button>
             )}
           </div>
           <div className="mt-4 flex flex-wrap gap-2 text-sm">
@@ -306,6 +308,13 @@ export function App() {
             {!list.length && !error && <p className="py-10 text-center text-mute">{openings.length ? "No openings match these filters." : "Loading openings…"}</p>}
           </div>
         </section>
+        <footer className="mt-16 flex flex-wrap items-center justify-between gap-x-6 gap-y-1 border-t border-line pt-6 text-sm text-mute">
+          <p className="max-w-md">Unofficial. Not made or endorsed by the CEDT portal or Chulalongkorn University.</p>
+          <p className="flex flex-wrap gap-x-5">
+            <button onClick={deleteMe} className="min-h-11 hover:text-ink hover:underline">Delete my data</button>
+            <a href="https://witsanupong-kolakul.com" className="inline-flex min-h-11 items-center hover:text-ink hover:underline">Made by Witsanupong Kolakul</a>
+          </p>
+        </footer>
       </main>
 
       <aside className="hidden lg:block" aria-label="Your five">
@@ -314,7 +323,7 @@ export function App() {
 
       <div className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-3 border-t border-line bg-paper px-5 py-3 lg:hidden">
         <p className="text-sm"><span className="font-medium">Your five</span> <span className="text-mute tnum">{picks.length} of {slots}</span></p>
-        <button onClick={() => setTrayOpen(true)} className="inline-flex min-h-11 items-center rounded-lg bg-ink px-5 text-sm font-medium text-paper hover:bg-signal-ink">View your five</button>
+        <button onClick={() => setTrayOpen(true)} className="inline-flex min-h-11 items-center rounded-full bg-cta px-5 text-sm font-bold text-cta-text hover:brightness-110">View your five</button>
       </div>
 
       <div role="status" aria-live="polite" className="sr-only">{announce}</div>
@@ -326,6 +335,7 @@ export function App() {
       <Compare open={compareOpen} picks={picks} tailor={notes} onClose={() => setCompareOpen(false)} />
       <TrayModal open={trayOpen} onClose={() => setTrayOpen(false)}>{tray}</TrayModal>
     </div>
+    </>
   );
 }
 
@@ -335,7 +345,7 @@ function TrayModal({ open, onClose, children }: { open: boolean; onClose: () => 
   return (
     <Modal open={open} onClose={onClose} label="Your five" variant="sheet">
       <div className="flex justify-end px-4 pt-3">
-        <button autoFocus onClick={onClose} aria-label="Close your five" className="grid size-11 place-items-center rounded-lg text-mute hover:bg-line/60 hover:text-ink"><Close width={20} height={20} /></button>
+        <button autoFocus onClick={onClose} aria-label="Close your five" className="grid size-11 place-items-center rounded-full text-mute hover:bg-line/60 hover:text-ink"><Close width={20} height={20} /></button>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-6">{children}</div>
     </Modal>

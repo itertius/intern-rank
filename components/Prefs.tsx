@@ -11,7 +11,7 @@ export function PrefsPanel({ prefs, onChange }: { prefs: Prefs; onChange: (p: Pr
   return (
     <details className="rounded-lg border border-line bg-card" open={active > 0 ? true : undefined}>
       <summary className="flex min-h-11 cursor-pointer items-center gap-2 px-3 text-sm font-medium">
-        My preferences{active > 0 && <span className="rounded-full bg-ink px-2 py-0.5 text-xs text-paper tnum">{active}</span>}
+        My preferences{active > 0 && <span className="rounded-full bg-cta px-2 py-0.5 text-xs font-bold text-cta-text tnum">{active}</span>}
       </summary>
       <div className="space-y-4 border-t border-line px-3 py-4 text-sm">
         <div>

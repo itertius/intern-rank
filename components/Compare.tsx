@@ -15,14 +15,14 @@ export function Compare({ open, picks, tailor, onClose }: { open: boolean; picks
   if (unreviewed) notes.push(`${unreviewed} of your picks were not reviewed by AI, so their fit score is only an estimate.`);
   if (noResume) notes.push("Upload your resume to see a fit score and reasons for each pick.");
 
-  const th = "sticky left-0 z-10 w-32 bg-paper px-3 py-3 text-left align-top text-sm font-medium text-mute";
+  const th = "sticky left-0 z-10 w-32 bg-card px-3 py-3 text-left align-top text-sm font-medium text-mute";
   const td = "min-w-52 border-l border-line px-3 py-3 align-top text-sm";
 
   return (
     <Modal open={open} onClose={onClose} label="Compare your picks" variant="wide">
       <div className="flex items-center justify-between gap-4 border-b border-line px-6 py-4">
-        <h2 className="font-serif text-3xl">Compare your picks</h2>
-        <button autoFocus onClick={onClose} aria-label="Close comparison" className="grid size-11 place-items-center rounded-lg text-mute hover:bg-line/60 hover:text-ink"><Close width={20} height={20} /></button>
+        <h2 className="font-display text-xl font-bold sm:text-2xl">Compare your picks</h2>
+        <button autoFocus onClick={onClose} aria-label="Close comparison" className="grid size-11 place-items-center rounded-full text-mute hover:bg-line/60 hover:text-ink"><Close width={20} height={20} /></button>
       </div>
       {notes.length > 0 && (
         <ul className="space-y-1 border-b border-line bg-signal-soft px-6 py-3 text-sm">{notes.map((n) => <li key={n}>{n}</li>)}</ul>
@@ -32,7 +32,7 @@ export function Compare({ open, picks, tailor, onClose }: { open: boolean; picks
           <caption className="sr-only">Your picks side by side, in rank order</caption>
           <thead>
             <tr className="border-b border-line">
-              <td className="sticky left-0 z-10 bg-paper" />
+              <td className="sticky left-0 z-10 bg-card" />
               {picks.map((o, i) => (
                 <th key={o.openingId} scope="col" className="min-w-52 border-l border-line px-3 py-3 text-left align-top">
                   <span className="text-sm text-mute tnum">Pick {i + 1}</span>
@@ -43,7 +43,7 @@ export function Compare({ open, picks, tailor, onClose }: { open: boolean; picks
             </tr>
           </thead>
           <tbody className="divide-y divide-line">
-            <tr><th scope="row" className={th}>Fit for your resume</th>{picks.map((o) => <td key={o.openingId} className={td}>{typeof o.score === "number" ? <span className="tnum"><span className="font-serif text-3xl">{o.score}</span> <span className="text-xs text-mute">{o.aiReviewed ? "AI fit" : "estimate"}</span></span> : <span className="text-mute">No resume yet</span>}</td>)}</tr>
+            <tr><th scope="row" className={th}>Fit for your resume</th>{picks.map((o) => <td key={o.openingId} className={td}>{typeof o.score === "number" ? <span className="tnum"><span className="font-display text-2xl font-bold">{o.score}</span> <span className="text-xs text-mute">{o.aiReviewed ? "AI fit" : "estimate"}</span></span> : <span className="text-mute">No resume yet</span>}</td>)}</tr>
             <tr><th scope="row" className={th}>Why it fits</th>{picks.map((o) => <td key={o.openingId} className={td}>{o.reasons?.length ? <ul className="list-disc space-y-1 pl-4">{o.reasons.map((r, i) => <li key={i}>{r}</li>)}</ul> : <span className="text-mute">Not available</span>}</td>)}</tr>
             <tr><th scope="row" className={th}>What you&apos;d be missing</th>{picks.map((o) => <td key={o.openingId} className={td}>{o.gaps?.length ? <ul className="list-disc space-y-1 pl-4">{o.gaps.map((r, i) => <li key={i}>{r}</li>)}</ul> : <span className="text-mute">Not available</span>}</td>)}</tr>
             <tr><th scope="row" className={th}>Your odds (estimate)</th>{picks.map((o) => { const x = oddsFor(o); return <td key={o.openingId} className={td}>{x ? <><span className={x.tier === "reach" ? "font-medium text-signal-ink" : "font-medium"}>{TIER_LABEL[x.tier]}</span><span className="mt-1 block text-xs text-mute">{x.why}</span></> : <span className="text-mute">Not scored</span>}</td>; })}</tr>

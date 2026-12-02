@@ -32,7 +32,7 @@ export function Modal({ open, onClose, label, variant, children }: { open: boole
       aria-label={label}
       onClose={() => { document.body.style.overflow = ""; onClose(); }}
       onClick={(e) => { if (e.target === ref.current) ref.current?.close(); }}
-      className={`fixed overflow-hidden open:flex open:flex-col bg-paper text-ink p-0 border border-line shadow-2xl shadow-ink/20 backdrop:bg-ink/40 ${POS[variant]}`}
+      className={`fixed overflow-hidden open:flex open:flex-col bg-card text-ink p-0 border border-line shadow-2xl shadow-black/50 backdrop:bg-[var(--o-scrim)] ${POS[variant]}`}
     >
       {open && <div className="rise flex min-h-0 flex-1 flex-col">{children}</div>}
     </dialog>

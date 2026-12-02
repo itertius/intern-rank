@@ -44,7 +44,7 @@ It ranks the portal's openings against the student's own resume, and layers in w
 
 ## Brand Commitments
 
-Working name "Intern Rank — CEDT". No logo or official brand assets. The existing paper/ink/vermilion look and Thai-capable type pairing are the incumbent implementation, not a binding brand.
+Working name "Intern Rank — CEDT". No logo or official brand assets. The look follows the owner's portfolio, witsanupong-kolakul.com (its "orbit" system: Unbounded, Manrope and Noto Sans Thai, rocket-orange accent, dark and light themes). That match is a binding commitment from the owner; the previous paper/ink/vermilion look is retired.
 
 ## Evidence on Hand
 

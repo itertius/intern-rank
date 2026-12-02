@@ -25,7 +25,7 @@ export function SignIn() {
     <>
       <button
         onClick={go} disabled={pending}
-        className="mt-8 w-full rounded-lg bg-ink text-paper min-h-11 py-3 font-medium disabled:opacity-60 hover:bg-signal-ink transition-colors"
+        className="mt-8 w-full rounded-full bg-cta text-cta-text min-h-11 py-3 font-bold disabled:opacity-60 hover:brightness-110 transition-colors"
       >
         {pending ? "Opening Google…" : "Sign in with Chula account"}
       </button>

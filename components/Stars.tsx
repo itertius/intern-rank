@@ -7,7 +7,7 @@ export function Stars({ stars, count, large }: { stars: number; count: number; l
     <span className={`inline-flex items-center gap-1.5 ${large ? "text-base" : "text-sm"}`}>
       <span className="inline-flex" aria-hidden>
         {[1, 2, 3, 4, 5].map((i) => (
-          <Star key={i} width={size} height={size} filled className={i <= full ? "text-signal" : "text-star-off"} />
+          <Star key={i} width={size} height={size} filled className={i <= full ? "text-star" : "text-star-off"} />
         ))}
       </span>
       <span className="tnum text-mute text-xs">{stars.toFixed(1)} · {count} {count === 1 ? "review" : "reviews"}</span>
