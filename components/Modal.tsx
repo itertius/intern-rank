@@ -4,7 +4,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 type Variant = "drawer" | "sheet" | "wide";
 
 const POS: Record<Variant, string> = {
-  drawer: "inset-y-0 right-0 m-0 h-dvh max-h-none w-full max-w-xl",
+  drawer: "inset-y-0 left-auto right-0 m-0 h-dvh max-h-none w-full max-w-xl",
   sheet: "inset-x-0 bottom-0 m-0 max-h-[88dvh] w-full max-w-none md:inset-auto md:m-auto md:max-w-md md:rounded-2xl",
   wide: "inset-x-0 bottom-0 m-0 max-h-[92dvh] w-full max-w-none md:inset-auto md:m-auto md:max-w-5xl md:rounded-2xl",
 };

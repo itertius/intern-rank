@@ -1,11 +1,12 @@
 "use client";
-import type { Item } from "@/lib/types";
+import type { Item, NoteBody } from "@/lib/types";
+import { oddsFor, TIER_LABEL } from "@/lib/odds";
 import { isCrowded, pay, seats } from "@/lib/format";
 import { Close } from "./Icons";
 import { Modal } from "./Modal";
 import { Stars } from "./Stars";
 
-export function Compare({ open, picks, onClose }: { open: boolean; picks: Item[]; onClose: () => void }) {
+export function Compare({ open, picks, tailor, onClose }: { open: boolean; picks: Item[]; tailor: Record<number, NoteBody>; onClose: () => void }) {
   const crowded = picks.filter(isCrowded).length;
   const unreviewed = picks.filter((o) => typeof o.score === "number" && !o.aiReviewed).length;
   const noResume = picks.every((o) => typeof o.score !== "number");
@@ -45,7 +46,9 @@ export function Compare({ open, picks, onClose }: { open: boolean; picks: Item[]
             <tr><th scope="row" className={th}>Fit for your resume</th>{picks.map((o) => <td key={o.openingId} className={td}>{typeof o.score === "number" ? <span className="tnum"><span className="font-serif text-3xl">{o.score}</span> <span className="text-xs text-mute">{o.aiReviewed ? "AI fit" : "estimate"}</span></span> : <span className="text-mute">No resume yet</span>}</td>)}</tr>
             <tr><th scope="row" className={th}>Why it fits</th>{picks.map((o) => <td key={o.openingId} className={td}>{o.reasons?.length ? <ul className="list-disc space-y-1 pl-4">{o.reasons.map((r, i) => <li key={i}>{r}</li>)}</ul> : <span className="text-mute">Not available</span>}</td>)}</tr>
             <tr><th scope="row" className={th}>What you&apos;d be missing</th>{picks.map((o) => <td key={o.openingId} className={td}>{o.gaps?.length ? <ul className="list-disc space-y-1 pl-4">{o.gaps.map((r, i) => <li key={i}>{r}</li>)}</ul> : <span className="text-mute">Not available</span>}</td>)}</tr>
+            <tr><th scope="row" className={th}>Your odds (estimate)</th>{picks.map((o) => { const x = oddsFor(o); return <td key={o.openingId} className={td}>{x ? <><span className={x.tier === "reach" ? "font-medium text-signal-ink" : "font-medium"}>{TIER_LABEL[x.tier]}</span><span className="mt-1 block text-xs text-mute">{x.why}</span></> : <span className="text-mute">Not scored</span>}</td>; })}</tr>
             <tr><th scope="row" className={th}>Past interns</th>{picks.map((o) => <td key={o.openingId} className={td}>{o.rating ? <Stars stars={o.rating.stars} count={o.rating.count} /> : <span className="text-mute">No reviews</span>}</td>)}</tr>
+            <tr><th scope="row" className={th}>Tailor notes</th>{picks.map((o) => { const n = tailor[o.openingId]; return <td key={o.openingId} className={td}>{n ? <><ul className="list-disc space-y-1 pl-4">{n.highlight.map((h, i) => <li key={i}>{h}</li>)}</ul><p className="mt-2 text-xs text-mute">Open the opening to see everything.</p></> : <span className="text-mute">Not written yet. Open this opening to write them.</span>}</td>; })}</tr>
             <tr><th scope="row" className={th}>Pay</th>{picks.map((o) => <td key={o.openingId} className={`${td} tnum`}>{pay(o)}</td>)}</tr>
             <tr><th scope="row" className={th}>Work mode</th>{picks.map((o) => <td key={o.openingId} className={td}>{o.workingCondition ?? "Not listed"}</td>)}</tr>
             <tr><th scope="row" className={th}>Competition</th>{picks.map((o) => <td key={o.openingId} className={`${td} tnum ${isCrowded(o) ? "font-medium text-signal-ink" : ""}`}>{seats(o)}</td>)}</tr>

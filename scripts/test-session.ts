@@ -16,7 +16,7 @@ async function main() {
   }
   const ctx = await auth.$context;
   const existing = await ctx.internalAdapter.findUserByEmail(email);
-  const u = existing?.user ?? (await ctx.internalAdapter.createUser({ email, name: "Test User", emailVerified: true }));
+  const u = existing?.user ?? (await (ctx.internalAdapter.createUser as unknown as (u: object) => Promise<{ id: string }>)({ email, name: "Test User", emailVerified: true }));
   const s = await ctx.internalAdapter.createSession(u.id);
   const name = ctx.authCookies.sessionToken.name;
   const signed = await serializeSignedCookie(name, s.token, ctx.secret, { path: "/" });

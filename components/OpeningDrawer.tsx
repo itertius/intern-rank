@@ -1,5 +1,6 @@
 "use client";
-import type { Item } from "@/lib/types";
+import type { Item, NoteBody } from "@/lib/types";
+import { oddsFor, TIER_LABEL } from "@/lib/odds";
 import { pay, seats } from "@/lib/format";
 import { Close, External } from "./Icons";
 import { Modal } from "./Modal";
@@ -14,11 +15,13 @@ type Props = {
   onAdd: () => void;
   onRemove: () => void;
   onSwap: () => void;
+  notes: { hasProfile: boolean; note: NoteBody | null; busy: boolean; error: string | null; left: number | null; onWrite: () => void };
 };
 
 const label = "text-sm font-medium text-mute";
 
-export function OpeningDrawer({ o, pickIndex, full, onClose, onAdd, onRemove, onSwap }: Props) {
+export function OpeningDrawer({ o, pickIndex, full, onClose, onAdd, onRemove, onSwap, notes }: Props) {
+  const odds = o ? oddsFor(o) : null;
   return (
     <Modal open={!!o} onClose={onClose} label={o?.title ?? "Opening details"} variant="drawer">
       {o && (
@@ -41,6 +44,14 @@ export function OpeningDrawer({ o, pickIndex, full, onClose, onAdd, onRemove, on
                 <p className="mt-1 font-serif text-5xl tnum">{o.score}<span className="ml-1 text-base text-mute">/ 100</span></p>
               </section>
             )}
+            {odds && (
+              <section className="mt-5">
+                <h3 className={label}>Your odds (estimate)</h3>
+                <p className={`mt-1 font-medium ${odds.tier === "reach" ? "text-signal-ink" : ""}`}>{TIER_LABEL[odds.tier]}</p>
+                <p className="text-sm">{odds.why}</p>
+                <p className="mt-1 text-xs text-mute">A rough guide from drafts per seat and your AI fit score. It is not a prediction of who gets accepted.</p>
+              </section>
+            )}
             {o.reasons && o.reasons.length > 0 && (
               <section className="mt-5">
                 <h3 className="text-sm font-medium text-moss">Why it fits</h3>
@@ -51,6 +62,27 @@ export function OpeningDrawer({ o, pickIndex, full, onClose, onAdd, onRemove, on
               <section className="mt-5">
                 <h3 className="text-sm font-medium text-signal-ink">What you&apos;d be missing</h3>
                 <ul className="mt-2 list-disc space-y-1.5 pl-5">{o.gaps.map((r, i) => <li key={i}>{r}</li>)}</ul>
+              </section>
+            )}
+            {notes.hasProfile && pickIndex >= 0 && (
+              <section className="mt-5">
+                <h3 className={label}>Tailor notes</h3>
+                {notes.note ? (
+                  <div className="mt-2 space-y-4">
+                    <div><p className="text-sm font-medium text-moss">Lead with</p><ul className="mt-1 list-disc space-y-1.5 pl-5">{notes.note.highlight.map((h, i) => <li key={i}>{h}</li>)}</ul></div>
+                    {notes.note.strengthen.length > 0 && <div><p className="text-sm font-medium text-signal-ink">Strengthen</p><ul className="mt-1 list-disc space-y-1.5 pl-5">{notes.note.strengthen.map((h, i) => <li key={i}>{h}</li>)}</ul></div>}
+                    <div><p className="text-sm font-medium text-mute">Opening line for your cover note</p><p className="mt-1 max-w-prose">{notes.note.talkingPoint}</p></div>
+                    <p className="text-xs text-mute">Written by AI from your resume summary. Check it against your real experience before using it.</p>
+                  </div>
+                ) : (
+                  <div className="mt-2">
+                    <button onClick={notes.onWrite} disabled={notes.busy} className="inline-flex min-h-11 items-center rounded-lg border border-ink px-4 text-sm font-medium hover:bg-ink hover:text-paper disabled:opacity-50 disabled:hover:bg-transparent disabled:hover:text-ink">
+                      {notes.busy ? "Writing…" : "Write tailor notes for this pick"}
+                    </button>
+                    {notes.left !== null && <p className="mt-1 text-xs text-mute">{notes.left} left today.</p>}
+                  </div>
+                )}
+                {notes.error && <p role="alert" className="mt-2 text-sm text-signal-ink">{notes.error}</p>}
               </section>
             )}
             {o.rating && (

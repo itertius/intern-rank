@@ -55,7 +55,12 @@ export const profiles = pgTable("profiles", {
   userId: owner().primaryKey(),
   profile: jsonb("profile").notNull(),
   profileHash: text("profile_hash").notNull(),
-  prefs: jsonb("prefs").notNull().default({}),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+});
+
+export const userPrefs = pgTable("user_prefs", {
+  userId: owner().primaryKey(),
+  prefs: jsonb("prefs").notNull(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
 

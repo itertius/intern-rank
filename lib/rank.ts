@@ -1,6 +1,6 @@
 import { generateText, Output } from "ai";
 import { google } from "@ai-sdk/google";
-import { AiRankingSchema, ResumeProfileSchema, type Opening, type ResumeProfile } from "./types";
+import { AiRankingSchema, NotesSchema, ResumeProfileSchema, type NoteBody, type Opening, type ResumeProfile } from "./types";
 
 const MODEL = google(process.env.GEMINI_MODEL || "gemini-2.5-flash");
 
@@ -41,4 +41,21 @@ export async function aiRank(profile: ResumeProfile, candidates: Opening[]) {
     prompt: `CANDIDATE PROFILE:\n${JSON.stringify(profile)}\n\nOPENINGS:\n${JSON.stringify(list)}`,
   });
   return new Map(output.rankings.map((r) => [r.openingId, r]));
+}
+
+export async function tailorNotes(profile: ResumeProfile, o: Opening): Promise<NoteBody> {
+  const { output } = await generateText({
+    model: MODEL,
+    output: Output.object({ schema: NotesSchema }),
+    system:
+      "You coach a Thai university computer-engineering student applying to ONE internship. Use only facts present in the candidate profile; never invent experience or skills. Be specific and short. If the profile lacks evidence for something the opening asks, say so in 'strengthen' instead of pretending.",
+    prompt: `CANDIDATE PROFILE:\n${JSON.stringify(profile)}\n\nOPENING:\n${JSON.stringify({
+      company: o.company.nameEn || o.company.nameTh,
+      title: o.title,
+      tags: o.tags,
+      description: clip(o.description, 1500),
+      requirements: clip(o.requirements, 800),
+    })}`,
+  });
+  return output;
 }

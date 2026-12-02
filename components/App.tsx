@@ -1,8 +1,8 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import type { Item, Opening, RankedOpening, RankEvent, RankingData, ResumeProfile, SessionInfo, Usage } from "@/lib/types";
-import { competition, deadlineLabel } from "@/lib/format";
+import { DEFAULT_PREFS, type Item, type NoteBody, type Opening, type Prefs, type RankedOpening, type RankEvent, type RankingData, type ResumeProfile, type SessionInfo, type Usage } from "@/lib/types";
+import { competition, deadlineLabel, prefMatches, prefsActive } from "@/lib/format";
 import { merge } from "@/lib/merge";
 import { authClient } from "@/lib/auth-client";
 import { hydratePicks, usePicks } from "@/lib/picks";
@@ -10,6 +10,7 @@ import { Compare } from "./Compare";
 import { OpeningCard } from "./OpeningCard";
 import { OpeningDrawer } from "./OpeningDrawer";
 import { TrayPanel } from "./TrayPanel";
+import { PrefsPanel } from "./Prefs";
 
 type Sort = "score" | "reviews" | "pay" | "competition";
 
@@ -31,6 +32,11 @@ export function App() {
   const [me, setMe] = useState<{ name: string; email: string } | null>(null);
   const [usage, setUsage] = useState<Usage | null>(null);
   const [staleSince, setStaleSince] = useState<string | null>(null);
+  const [prefs, setPrefs] = useState<Prefs>(DEFAULT_PREFS);
+  const [notes, setNotes] = useState<Record<number, NoteBody>>({});
+  const [noteBusy, setNoteBusy] = useState(false);
+  const [noteError, setNoteError] = useState<{ id: number; msg: string } | null>(null);
+  const prefTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const [error, setError] = useState<string | null>(null);
   const [step, setStep] = useState<string | null>(null);
   const [selected, setSelected] = useState<Item | null>(null);
@@ -53,7 +59,7 @@ export function App() {
     const mine = fetch("/api/me").then((r) => (r.ok ? r.json() : null)).catch(() => null);
     Promise.all([fetch("/api/openings"), mine]).then(async ([r, m]) => {
       const j = await r.json();
-      if (m) { setMe(m.user); setUsage(m.usage); setProfile(m.profile); setSavedRanking(m.ranking); hydratePicks(m.picks); }
+      if (m) { setMe(m.user); setUsage(m.usage); setProfile(m.profile); setSavedRanking(m.ranking); setPrefs(m.prefs); setNotes(m.notes ?? {}); hydratePicks(m.picks); }
       if (!r.ok) setError(friendlyError(j.error ?? "Failed to load openings", j.code));
       else {
         setOpenings(j.openings); setSession(j.session); setStaleSince(j.staleSince ?? null);
@@ -93,6 +99,24 @@ export function App() {
   }, []);
 
   const upload = rank;
+  const capped = !!usage && usage.rank.used >= usage.rank.limit;
+  const updatePrefs = (next: Prefs) => {
+    setPrefs(next);
+    clearTimeout(prefTimer.current);
+    prefTimer.current = setTimeout(() => {
+      fetch("/api/prefs", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(next), keepalive: true }).catch(() => {});
+    }, 500);
+  };
+  const writeNote = async (o: Item) => {
+    setNoteBusy(true); setNoteError(null);
+    try {
+      const res = await fetch("/api/notes", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ openingId: o.openingId }) });
+      const j = await res.json();
+      if (!res.ok) setNoteError({ id: o.openingId, msg: j.error ?? "Couldn't write notes. Try again." });
+      else { setNotes((n) => ({ ...n, [o.openingId]: j.note })); setUsage(j.usage); setAnnounce(`Tailor notes written for ${o.title}.`); }
+    } catch { setNoteError({ id: o.openingId, msg: "Network error. Try again." }); }
+    setNoteBusy(false);
+  };
   const signOut = async () => { await authClient.signOut(); router.replace("/login"); };
   const deleteMe = async () => {
     if (!window.confirm("Delete your saved resume summary, ranking, picks and account from this app? This can't be undone.")) return;
@@ -110,12 +134,17 @@ export function App() {
   const allTags = useMemo(() => [...new Set(openings.flatMap((o) => o.tags))].sort(), [openings]);
   const list = useMemo(() => {
     const s = q.trim().toLowerCase();
-    const f = base.filter((o) =>
-      (!onlyOpen || o.isAcceptingApplication) && (!tag || o.tags.includes(tag)) &&
-      (!s || `${o.title} ${o.company.nameEn} ${o.company.nameTh} ${o.tags.join(" ")}`.toLowerCase().includes(s)));
-    const key = (o: Item) => sort === "pay" ? o.pay ?? 0 : sort === "reviews" ? o.rating?.stars ?? 0 : sort === "competition" ? -competition(o) : o.score ?? 0;
-    return sort === "score" && !ranked ? f : [...f].sort((a, b) => key(b) - key(a));
-  }, [base, q, tag, onlyOpen, sort, ranked]);
+    const f = base.filter((o) => {
+      const m = prefMatches(o, prefs);
+      return (!onlyOpen || o.isAcceptingApplication) && (!tag || o.tags.includes(tag)) &&
+        (!prefs.strict || (m.pay !== false && m.mode !== false)) &&
+        (!s || `${o.title} ${o.company.nameEn} ${o.company.nameTh} ${o.tags.join(" ")}`.toLowerCase().includes(s));
+    });
+    // Preferences that aren't "strict" lift matching openings in the fit order.
+    const boost = (o: Item) => { const m = prefMatches(o, prefs); return (m.pay ? 8 : 0) + (m.mode ? 8 : 0); };
+    const key = (o: Item) => sort === "pay" ? o.pay ?? 0 : sort === "reviews" ? o.rating?.stars ?? 0 : sort === "competition" ? -competition(o) : (o.score ?? 0) + boost(o);
+    return sort === "score" && !ranked && !prefsActive(prefs) ? f : [...f].sort((a, b) => key(b) - key(a));
+  }, [base, q, tag, onlyOpen, sort, ranked, prefs]);
 
   const isDesktop = () => typeof window !== "undefined" && window.matchMedia("(min-width: 1024px)").matches;
 
@@ -172,7 +201,7 @@ export function App() {
         <section
           onDragOver={(e) => { e.preventDefault(); setDrag(true); }}
           onDragLeave={() => setDrag(false)}
-          onDrop={(e) => { e.preventDefault(); setDrag(false); const f = e.dataTransfer.files[0]; if (f) upload(f); }}
+          onDrop={(e) => { e.preventDefault(); setDrag(false); const f = e.dataTransfer.files[0]; if (f && !capped) upload(f); }}
           className={`mt-8 rounded-2xl border-2 border-dashed p-8 text-center transition-colors ${drag ? "border-signal bg-signal-soft" : "border-line bg-card"}`}
         >
           <input ref={fileRef} type="file" accept="application/pdf" hidden onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
@@ -181,13 +210,15 @@ export function App() {
           ) : (
             <>
               <p className="text-lg">{ranked ? "Rank again with another resume" : "Drop your resume PDF here"}</p>
-              <button onClick={() => fileRef.current?.click()} className="mt-3 inline-flex min-h-11 items-center rounded-lg bg-ink px-5 font-medium text-paper transition-colors hover:bg-signal-ink">Choose PDF</button>
+              <button onClick={() => fileRef.current?.click()} disabled={capped} className="mt-3 inline-flex min-h-11 items-center rounded-lg bg-ink px-5 font-medium text-paper transition-colors hover:bg-signal-ink disabled:opacity-40 disabled:hover:bg-ink">Choose PDF</button>
               {profile && (
-                <button onClick={() => rank()} className="ml-2 mt-3 inline-flex min-h-11 items-center rounded-lg border border-ink px-4 font-medium transition-colors hover:bg-ink hover:text-paper">Re-rank with my saved resume</button>
+                <button onClick={() => rank()} disabled={capped} className="ml-2 mt-3 inline-flex min-h-11 items-center rounded-lg border border-ink px-4 font-medium transition-colors hover:bg-ink hover:text-paper disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-ink">Re-rank with my saved resume</button>
               )}
               <p className="mt-3 text-sm text-mute">
                 Max 4 MB. The PDF is sent to Google&apos;s Gemini AI to be scored, then discarded. We keep only a short summary of your skills so your ranking and picks are here next time.
-                {usage && <> {Math.max(0, usage.rank.limit - usage.rank.used)} of {usage.rank.limit} rankings left today.</>}
+                {usage && (capped
+                  ? <> You&apos;ve used all {usage.rank.limit} rankings for today. Your last ranking stays saved; come back tomorrow.</>
+                  : <> {usage.rank.limit - usage.rank.used} of {usage.rank.limit} rankings left today.</>)}
               </p>
             </>
           )}
@@ -225,6 +256,7 @@ export function App() {
             </select>
             <label className="flex min-h-11 items-center gap-2 px-2"><input type="checkbox" checked={onlyOpen} onChange={(e) => setOnlyOpen(e.target.checked)} />Open to applications only</label>
           </div>
+          <div className="mt-3"><PrefsPanel prefs={prefs} onChange={updatePrefs} /></div>
           <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-3">
             {list.map((o) => (
               <OpeningCard key={o.openingId} o={o} rank={rankOf.get(o.openingId)} pickIndex={pickIndex(o.openingId)} full={full}
@@ -247,8 +279,10 @@ export function App() {
       <div role="status" aria-live="polite" className="sr-only">{announce}</div>
 
       <OpeningDrawer o={selected} pickIndex={selected ? pickIndex(selected.openingId) : -1} full={full} onClose={() => setSelected(null)}
-        onAdd={() => selected && add(selected)} onRemove={() => selected && remove(selected)} onSwap={() => selected && startSwap(selected)} />
-      <Compare open={compareOpen} picks={picks} onClose={() => setCompareOpen(false)} />
+        onAdd={() => selected && add(selected)} onRemove={() => selected && remove(selected)} onSwap={() => selected && startSwap(selected)}
+        notes={{ hasProfile: !!profile, note: selected ? notes[selected.openingId] ?? null : null, busy: noteBusy, error: noteError && noteError.id === selected?.openingId ? noteError.msg : null,
+          left: usage ? Math.max(0, usage.notes.limit - usage.notes.used) : null, onWrite: () => selected && writeNote(selected) }} />
+      <Compare open={compareOpen} picks={picks} tailor={notes} onClose={() => setCompareOpen(false)} />
       <TrayModal open={trayOpen} onClose={() => setTrayOpen(false)}>{tray}</TrayModal>
     </div>
   );

@@ -1,16 +1,16 @@
 import { createHash } from "node:crypto";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
-import { picks, profiles, rankings } from "@/lib/db/schema";
-import { DEFAULT_PREFS, type Prefs, type RankingData, type ResumeProfile } from "@/lib/types";
+import { notes, picks, profiles, rankings, userPrefs } from "@/lib/db/schema";
+import { DEFAULT_PREFS, type NoteBody, type Prefs, type RankingData, type ResumeProfile } from "@/lib/types";
 
 export async function getProfile(userId: string) {
   const [r] = await db.select().from(profiles).where(eq(profiles.userId, userId));
   if (!r) return null;
-  return { profile: r.profile as ResumeProfile, profileHash: r.profileHash, prefs: { ...DEFAULT_PREFS, ...(r.prefs as Partial<Prefs>) } };
+  return { profile: r.profile as ResumeProfile, profileHash: r.profileHash };
 }
 
-/** Stores the extracted profile (never the PDF). Keeps existing prefs. */
+/** Stores the extracted profile (never the PDF). */
 export async function saveProfile(userId: string, profile: ResumeProfile) {
   const profileHash = createHash("sha256").update(JSON.stringify(profile)).digest("hex").slice(0, 16);
   await db
@@ -20,8 +20,16 @@ export async function saveProfile(userId: string, profile: ResumeProfile) {
   return profileHash;
 }
 
+export async function getPrefs(userId: string): Promise<Prefs> {
+  const [r] = await db.select().from(userPrefs).where(eq(userPrefs.userId, userId));
+  return { ...DEFAULT_PREFS, ...((r?.prefs as Partial<Prefs>) ?? {}) };
+}
+
 export async function savePrefs(userId: string, prefs: Prefs) {
-  await db.update(profiles).set({ prefs, updatedAt: new Date() }).where(eq(profiles.userId, userId));
+  await db
+    .insert(userPrefs)
+    .values({ userId, prefs })
+    .onConflictDoUpdate({ target: userPrefs.userId, set: { prefs, updatedAt: new Date() } });
 }
 
 export async function getRanking(userId: string) {
@@ -46,4 +54,17 @@ export async function savePicks(userId: string, ids: number[]) {
     .insert(picks)
     .values({ userId, ids })
     .onConflictDoUpdate({ target: picks.userId, set: { ids, updatedAt: new Date() } });
+}
+
+/** Notes written for the student's current resume profile. Older ones are ignored, not deleted. */
+export async function getNotes(userId: string, profileHash: string): Promise<Record<number, NoteBody>> {
+  const rows = await db.select().from(notes).where(and(eq(notes.userId, userId), eq(notes.profileHash, profileHash)));
+  return Object.fromEntries(rows.map((r) => [r.openingId, r.body as NoteBody]));
+}
+
+export async function saveNote(userId: string, openingId: number, profileHash: string, body: NoteBody) {
+  await db
+    .insert(notes)
+    .values({ userId, openingId, profileHash, body })
+    .onConflictDoUpdate({ target: [notes.userId, notes.openingId], set: { profileHash, body, createdAt: new Date() } });
 }

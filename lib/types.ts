@@ -9,6 +9,13 @@ export const ResumeProfileSchema = z.object({
 });
 export type ResumeProfile = z.infer<typeof ResumeProfileSchema>;
 
+export const NotesSchema = z.object({
+  highlight: z.array(z.string()).max(3).describe("What from the resume to lead with for this opening, each naming concrete resume evidence"),
+  strengthen: z.array(z.string()).max(3).describe("Gaps or weak spots to address in the application, each with a concrete suggestion"),
+  talkingPoint: z.string().describe("One sentence the student could use to open a cover note"),
+});
+export type NoteBody = z.infer<typeof NotesSchema>;
+
 export const AiRankingSchema = z.object({
   rankings: z.array(
     z.object({

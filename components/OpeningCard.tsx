@@ -1,5 +1,6 @@
 import type { Item } from "@/lib/types";
 import { isCrowded, pay, seats } from "@/lib/format";
+import { oddsFor, TIER_LABEL } from "@/lib/odds";
 import { PickButton } from "./PickButton";
 import { ScoreBadge } from "./ScoreBadge";
 import { Stars } from "./Stars";
@@ -17,6 +18,7 @@ type Props = {
 
 export function OpeningCard({ o, rank, pickIndex, full, onOpen, onAdd, onRemove, onSwap }: Props) {
   const scored = typeof o.score === "number";
+  const odds = oddsFor(o);
   return (
     <article
       className={`relative rounded-xl border bg-card p-5 transition-colors hover:border-ink ${pickIndex >= 0 ? "border-ink" : "border-line"}`}
@@ -45,6 +47,7 @@ export function OpeningCard({ o, rank, pickIndex, full, onOpen, onAdd, onRemove,
             </ul>
           )}
           <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-mute">
+            {odds && <span className={odds.tier === "reach" ? "font-medium text-signal-ink" : "font-medium text-ink"}>{TIER_LABEL[odds.tier]} <span className="font-normal text-mute">(estimate)</span></span>}
             <span>{pay(o)}</span>
             {o.workingCondition && <span>{o.workingCondition}</span>}
             <span className={isCrowded(o) ? "font-medium text-signal-ink" : ""}>{seats(o)}</span>

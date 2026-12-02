@@ -3,19 +3,20 @@ import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { user as userTable } from "@/lib/db/schema";
 import { requireUser } from "@/lib/session";
-import { getPicks, getProfile, getRanking } from "@/lib/store";
+import { getNotes, getPicks, getPrefs, getProfile, getRanking } from "@/lib/store";
 import { getUsage } from "@/lib/usage";
-import { DEFAULT_PREFS } from "@/lib/types";
 
 export async function GET() {
   await connection();
   const { user, res } = await requireUser();
   if (res) return res;
-  const [stored, ranking, picks, usage] = await Promise.all([getProfile(user.id), getRanking(user.id), getPicks(user.id), getUsage(user.id)]);
+  const [stored, prefs, ranking, picks, usage] = await Promise.all([getProfile(user.id), getPrefs(user.id), getRanking(user.id), getPicks(user.id), getUsage(user.id)]);
+  const noteMap = stored ? await getNotes(user.id, stored.profileHash) : {};
   return Response.json({
+    notes: noteMap,
     user: { name: user.name, email: user.email },
     profile: stored?.profile ?? null,
-    prefs: stored?.prefs ?? DEFAULT_PREFS,
+    prefs,
     ranking,
     picks,
     usage,

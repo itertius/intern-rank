@@ -1,4 +1,5 @@
 import type { Item } from "@/lib/types";
+import { balance } from "@/lib/odds";
 import { Close, Copy, Down, Swap, Up } from "./Icons";
 
 type Props = {
@@ -18,6 +19,7 @@ type Props = {
 const iconBtn = "grid size-11 place-items-center rounded-lg text-mute hover:bg-line/60 hover:text-ink disabled:opacity-30 disabled:hover:bg-transparent";
 
 export function TrayPanel({ slots, picks, pending, copied, onOpen, onRemove, onMove, onReplace, onCancelPending, onCompare, onCopy }: Props) {
+  const bal = balance(picks);
   return (
     <div>
       <div className="flex items-baseline justify-between">
@@ -64,6 +66,13 @@ export function TrayPanel({ slots, picks, pending, copied, onOpen, onRemove, onM
         })}
       </ol>
 
+      {bal && (
+        <div className="mt-4 text-sm">
+          <p><span className="font-medium">Balance</span> <span className="text-mute">{bal.line} (estimate)</span></p>
+          {bal.warning && <p role="status" className="mt-2 rounded-lg bg-signal-soft p-3">{bal.warning}</p>}
+        </div>
+      )}
+
       <div className="mt-4 flex flex-col gap-2">
         <button onClick={onCompare} disabled={picks.length < 2} className="inline-flex min-h-11 items-center justify-center rounded-lg bg-ink px-4 text-sm font-medium text-paper hover:bg-signal-ink disabled:opacity-40 disabled:hover:bg-ink">
           Compare your picks
@@ -73,7 +82,7 @@ export function TrayPanel({ slots, picks, pending, copied, onOpen, onRemove, onM
         </button>
         <p role="status" className="min-h-5 text-sm text-mute">{copied === "ok" ? "Copied, with portal links, in your order." : copied === "fail" ? "Couldn't copy. Select the picks manually." : ""}</p>
       </div>
-      <p className="mt-1 text-xs text-mute">Saved in this browser only.</p>
+      <p className="mt-1 text-xs text-mute">Saved to your account, so it&apos;s here on any device.</p>
     </div>
   );
 }
