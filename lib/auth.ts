@@ -13,6 +13,8 @@ export function emailAllowed(email: string | null | undefined): boolean {
 }
 
 export const auth = betterAuth({
+  // Both hosts serve the app; sign-in requests from either must pass the origin check.
+  trustedOrigins: ["https://intern.witsanupong-kolakul.com", "https://intern-rank-gray.vercel.app"],
   database: drizzleAdapter(db, { provider: "pg", schema }),
   socialProviders: {
     google: {
